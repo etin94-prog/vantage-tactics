@@ -165,6 +165,65 @@ function recordVictory(progress,stage){
   const cleared=[...progress.cleared,stage.id];return {...progress,cleared,exp:cleared.length*100,unlocked:Math.max(progress.unlocked,Math.min(30,stage.id+1)),level:playerLevel(cleared.length*100)};
 }
 
+// Optional first-battle coaching. Nothing here selects an action on the player's behalf.
+function firstLesson({stage,cleared,skip,player,mode,summoned,captured,attacked,moved,canCall,canHit,onStone,counter}){
+  if(stage.custom||stage.id!==1||cleared||skip||!player||!['move','attack','summon'].includes(mode))return null;
+  if(mode==='summon')return {step:3,text:'보라색 빈 칸을 눌러 소환하세요'};
+  if(!summoned&&canCall)return {step:1,text:'소환사를 누르고 ◇ 소환을 고르세요',command:'summon'};
+  if(onStone)return {step:4,text:'마석 위에서 대기하면 점령합니다',command:'wait'};
+  if(canHit&&!attacked)return {step:6,text:counter?'적을 눌러 피해와 반격을 확인하세요':'적을 눌러 상성과 피해를 확인하세요',command:'attack'};
+  if(!captured)return moved?{step:4,text:'대기로 이동 확정 · 이동 취소도 가능',command:'wait'}:{step:4,text:'파란 칸을 따라 마석으로 이동하세요'};
+  if(!attacked)return {step:5,text:'MP 수입은 위쪽 ◆ · 다음 목표는 적 소환사'};
+  return null;
+}
+
+// Only action events count. Exclude friendly damage, terrain, dismissals and passive healing.
+function expeditionStats(previous,events,units){
+  const safe=n=>Number.isSafeInteger(n)&&n>=0?n:0;
+  const out={damage:safe(previous?.damage),healing:safe(previous?.healing),calls:safe(previous?.calls),
+    captures:safe(previous?.captures),points:{},partial:previous?.partial===true};
+  const actors=new Map(units.map(u=>[u.id,u]));
+  for(const u of units)if(previous?.points?.[u.id])out.points[u.id]=safe(previous.points[u.id]);
+  const spell=events.find(e=>e.type==='spell');
+  for(const e of events){
+    if(e.type==='capture'&&e.team===0)out.captures++;
+    const source=actors.get(e.type==='damage'?e.sourceId:e.type==='heal'?spell?.id:e.id);
+    if(!source||source.team!==0)continue;
+    if(e.type==='summon')out.calls++;
+    const n=safe(e.amount);
+    if(e.type==='damage'&&e.team===1)out.damage+=n;
+    else if(e.type==='heal'&&units.some(u=>u.team===0&&u.q===e.q&&u.r===e.r))out.healing+=n;
+    else continue;
+    if(!source.master&&!source.isDecoy)out.points[source.id]=(out.points[source.id]||0)+n;
+  }
+  return out;
+}
+
+// Original side story for this edition, separate from the reference scenario.
+const JOURNAL={
+  1:['물에 잠긴 지명','호수 건너 마을이 지도에서 사라졌다. 물에 젖은 이정표에는 집으로 돌아갈 길을 묻는 아이의 글씨만 남았다.',
+    '길을 찾으러 왔나? 마석에 손을 대 봐. 물속에서 누가 대답하는지 들어 보게.',
+    '이정표를 뽑아 배에 싣자 물결 사이로 첫 글자가 떠올랐다. 아이가 살던 마을의 이름은 ‘여울’로 시작했다.'],
+  7:['신전의 빈 벽','신전 벽에는 여섯 줄의 홈이 파여 있다. 이정표를 가까이 대자 귀에 익은 뱃노래가 들려왔다.',
+    '여기에 새긴 이름은 바깥에서 지워진다. 그래도 네가 그 이름을 읽겠느냐?',
+    '벽 너머에서 노를 젓는 소리가 났다. 사라진 마을 사람들은 아직도 강을 건너는 중이다.'],
+  15:['열세 번째 종','열두 번 울리고 멎은 종 아래에 낡은 나룻배가 매여 있다. 밧줄을 풀어도 배는 조금도 움직이지 않는다.',
+    '배를 띄우려면 한 번 더 울려야 해. 누군가 돌아올 때 울리는 종이거든.',
+    '이정표로 종을 치자 강 건너에서 한 번 더 종소리가 돌아왔다. 아이가 답을 보냈다.'],
+  23:['강 건너의 합창','강을 따라 흘러온 노래에는 마지막 한 소절이 비어 있다. 정령들이 저마다 다른 목소리로 그 자리를 채운다.',
+    '그 노래를 끝까지 부르면 떠난 사람들이 돌아와. 그들이 살 집은 아직 남아 있나?',
+    '일행은 빈터에 말뚝을 박고 지붕을 올렸다. 새벽이 되자 첫 손님이 문을 두드렸다.'],
+  30:['마지막 나루','마지막 마석 안에 아이의 손바닥이 비친다. 반대편에서 누군가 같은 자리에 손을 대고 있다.',
+    '이 길을 열면 마석은 빛을 잃는다. 내일은 어떻게 길을 찾을 셈이지?',
+    '마석이 꺼졌다. 그 자리에 아이가 등불을 걸었다. 하나둘 집마다 불이 켜지고, 지도에 ‘여울나루’ 네 글자가 번졌다. 이튿날 첫 배는 시간에 맞춰 떠났다.']
+};
+const MASTER_LINES={
+ fighter:'첫 배가 떠나기 전에 갑판부터 살핀다.',duke:'낡은 영지도를 들고 사라진 마을을 찾는다.',swordsman:'나루에서 잃어버린 동생의 발자국을 좇는다.',knight:'마지막 승객이 내릴 때까지 배를 지킨다.',paladin:'새벽마다 빈 부두에 등불을 켠다.',shadow:'아무도 모르게 밤마다 다리 밑의 밧줄을 고친다.',ranger:'젖은 풀잎만 보고도 물이 빠진 시각을 안다.',savage:'배 한 척을 어깨에 메고 고개를 넘었다.',thief:'세상에 한 장뿐인 지도를 훔쳤다가 빈 종이를 얻었다.',bard:'마을 이름을 잊지 않으려고 노래로 엮는다.',sister:'떠난 이들의 주소를 작은 수첩에 적어 둔다.',sorcerer:'물에 비친 글자를 거꾸로 읽는 법을 안다.',witch:'매일 밤 주전자에 내일의 물결을 끓인다.',monk:'배가 닿기 전 종소리로 안개를 가른다.',spirit:'사람들이 잠들면 물결 위에 길을 그린다.',beast:'냄새만으로 건너편 나루를 찾아낸다.',nightmare:'뱃사람들이 꿈에서 본 섬을 기억한다.',fraulein:'등불에 매달 작은 유리새를 만든다.',dora:'고장 난 시계를 고쳐 출항 시간을 되찾는다.',ares:'먼저 강을 건너 건너편에 밧줄을 맨다.',mail:'나루의 낡은 의뢰서를 한 장도 버리지 않는다.',gau:'배가 기울면 반대편으로 뛰어가 균형을 맞춘다.','julio-chris':'별을 읽는 이와 강을 읽는 이가 함께 길을 찾는다.',clare:'잃어버린 목소리를 조개껍데기에 담아 둔다.',adol:'지도에 비어 있는 곳부터 찾아가는 여행자다.','leah-feena':'둘의 노래가 포개지면 멀리서 배가 답한다.',chewchew:'승객 수를 셀 때마다 자기 몫을 두 번 센다.'
+};
+const SPIRIT_LINES={
+ 'fa-rancell':'갈대 끝에 맺힌 이슬을 모아 길을 표시한다.','da-colm':'돌을 쌓아 물이 오른 높이를 기록한다.','ae-ferrion':'발밑 땅속을 흐르는 물소리에 귀를 기울인다.','gia-bro':'침묵을 지키다가 종이 울리면 따라 운다.','d-alma':'모래에 새긴 이름에 작은 돌을 얹어 지킨다.','ba-mado':'밤새 무너진 둑을 흙으로 다시 빚는다.',reque:'얕은 물에 꼬리로 둥근 길을 그린다.',neptjunoue:'달이 가장 높을 때만 부두 아래를 지난다.',tarbss:'물풀 사이에 걸린 편지를 찾아낸다.',zamilpen:'안개 속에서 가장 먼 종소리를 듣는다.',marme:'나룻배가 떠난 자리에 진주 한 알을 놓고 간다.',tentarch:'가라앉은 닻을 강바닥에서 끌어 올린다.',hepitus:'젖은 장작에도 작은 불씨를 살려 둔다.',oonevievle:'호수 위에 오래 남는 붉은 노을을 좋아한다.',blexe:'부두의 화로가 식을 때쯤 모습을 드러낸다.',dullmdaler:'바위 틈의 따뜻한 기운으로 길을 찾는다.',zenosblead:'불꽃 속에 오래전 축제의 그림자가 비친다.',greon:'꺼져 가는 등불 사이를 빠르게 뛰어다닌다.',pelitt:'돛이 늘어진 날 가장 먼저 마중을 나온다.','currier-bell':'바람에 매단 방울로 배가 닿을 시각을 알린다.',amoltamiss:'물 위를 스친 새의 이름을 모두 기억한다.','guene-foss':'뱃머리에서 바람이 불어올 방향을 짚는다.',fifenall:'하늘 높이 올라 돌아오는 배를 센다.','regna-croxe':'접힌 지도를 펼치면 먼 하늘의 구름이 흩어진다.'
+};
+
 const DIRECTIONS = [{q:1,r:0},{q:0,r:1},{q:-1,r:1},{q:-1,r:0},{q:0,r:-1},{q:1,r:-1}];
 const key = ({q,r}) => `${q},${r}`;
 const distance = (a,b) => (Math.abs(a.q-b.q)+Math.abs(a.r-b.r)+Math.abs(a.q+a.r-b.q-b.r))/2;
