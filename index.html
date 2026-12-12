@@ -768,9 +768,150 @@ body:has(#mobile-resources details[open]) .fps-meter{visibility:hidden}
  #main-dialog:has(.briefing) .modal-header p{display:none}
  #main-dialog:has(.briefing){scroll-padding-top:8px}
 }
+
+/* Mobile combat HUD. Keep the canvas at viewport size across command changes. */
+.battle-tools,#bc-mana,.deck-footer{display:none}
+@media(max-width:960px){
+ body .app{--top:max(9px,env(safe-area-inset-top));--bottom:max(10px,env(safe-area-inset-bottom));--left:max(10px,env(safe-area-inset-left));--right:max(10px,env(safe-area-inset-right));--glass:linear-gradient(145deg,#203853f5,#071425f5);--rim:1px solid #aac9e65c;display:block;position:relative;width:100%;height:100dvh;padding:0;overflow:hidden}
+ body .app .layout,body .app .battlefield{display:block;position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;border-radius:0}
+ body .app .topbar,.app .timeline-title,.app .timeline-end,.app .camera-controls,.app .field-title,.app .mobile-tabs,.app .tactical-details,.app #mobile-action-slot,.app #mobile-resource-slot,.app #mobile-resources{display:none!important}
+ .battle-tools,.app .timeline,.app .mobile-dock,.app .field-top{position:absolute;display:flex;inset:auto;gap:6px;padding:0;border:0;background:none;box-shadow:none;height:auto;pointer-events:none;overflow:visible;z-index:12}
+ .app :is(.battle-tools,.timeline,.mobile-dock,.field-top) :is(button,details,#order-list,#target-preview){pointer-events:auto}
+ .app .battle-tools{top:var(--top);left:var(--left);right:var(--right)}
+ .app .battle-tools button,.app #danger-btn,.app #range-panel summary,.app #mobile-focus{display:grid;place-items:center;height:44px;min-width:44px;border-radius:24px;background:var(--glass);border:var(--rim);box-shadow:0 3px 12px #00122855;font-size:18px;color:#fff0c9;padding:0}
+ #bc-stage,#bc-clock{font-size:14px;font-weight:700;color:#fff;padding:0 12px}
+ #bc-stage{margin-right:auto;display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+ #bc-clock{flex:none}
+ .app .timeline{top:calc(var(--top) + 50px);left:var(--left);width:min(72vw,340px)}
+ .app #order-list{display:flex;gap:7px;overflow:auto;padding:5px 4px 16px;scrollbar-width:none;height:70px;align-items:start}
+ .timeline #order-list .order-card{display:block;position:relative;border:2px solid #7dd9ff;background:var(--glass);border-radius:50%;height:44px;width:44px;min-width:44px;flex:none;padding:0;overflow:visible}
+ #order-list .order-card.enemy{border-color:#ff9481;background:#592034}
+ #order-list .order-card.current{border-color:#ffdb74;box-shadow:0 0 0 2px #273344,0 0 0 3px #ecb84b,0 0 13px #ffcd64}
+ #order-list .order-card img{display:block;width:40px;height:40px;object-fit:cover;border-radius:50%;image-rendering:pixelated}
+ #order-list .order-card :is(.order-number,strong){display:none}
+ #order-list .order-card small{display:block;position:absolute;bottom:-13px;left:50%;transform:translateX(-50%);border-radius:9px;background:#081931;color:white;padding:2px 6px;font-size:11px;white-space:nowrap;width:max-content;max-width:75px}
+ #order-list .current small,#order-list .planned small{background:#ffda79;color:#271508}
+ .app .field-top{top:calc(var(--top) + 52px);right:var(--right);left:auto;width:44px;flex-direction:column;align-items:end;z-index:16}
+ .app #range-panel{position:relative;inset:auto}
+ .app #range-panel summary,.app #danger-btn{font-size:12px;width:44px}
+ .app #range-panel summary span{font-size:0}
+ .app #range-panel summary span:after{content:'범위';font-size:13px}
+ .app #range-panel .range-options{left:auto;right:0;top:46px;z-index:20;max-height:calc(100dvh - 120px);overflow:auto}
+ .app #danger-btn[aria-pressed=true]{background:#9d373a}
+ .app .mobile-dock{left:var(--left);right:var(--right);bottom:var(--bottom);width:auto;max-width:420px;margin:auto;background:var(--glass);border:var(--rim);box-shadow:0 6px 25px #00132366;border-radius:21px;align-items:center;min-height:76px;gap:0}
+ .app #mobile-unit-summary,.app #bc-mana{display:flex;align-items:center;gap:10px;flex:1;min-width:0;color:#fff;background:none;border:none;padding:8px;text-align:left;height:auto}
+ #mobile-unit-summary img{width:54px;height:54px;image-rendering:pixelated;background:#24405a;border:1px solid #ffe6a175;border-radius:15px}
+ #mobile-unit-summary span{display:block;flex:1;min-width:0}
+ #mobile-unit-summary strong{display:block;font-size:16px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ #mobile-unit-summary em{font:600 11px system-ui;color:#ffda88}
+ #mobile-unit-summary small{display:flex;align-items:center;gap:5px;margin-top:6px;color:white;font-size:12px}
+ #mobile-unit-summary i{height:7px;flex:1;border-radius:6px;background:linear-gradient(90deg,#5fd1b1,#a7fc98 var(--hp),#05101c var(--hp))}
+ .app #bc-mana{flex:none;flex-direction:column;border-left:var(--rim);border-radius:0;gap:3px;color:#aaebff;padding:4px 15px;font-size:19px}
+ #bc-mana small{font-size:11px}
+ .app #action-hint,.app #combat-report:not([hidden]){position:absolute;inset:auto auto calc(100% + 8px) 50%;transform:translateX(-50%);width:max-content;height:auto;max-width:100%;border-radius:18px;padding:8px 14px;background:#07182bea;color:#fff4d1;text-align:center;font-size:13px;line-height:1.35}
+ .app #combat-report:not([hidden]){bottom:calc(100% + 52px);max-height:36dvh;overflow:auto;pointer-events:auto}
+ .app .tactical-scroll{display:contents}
+ .app .mobile-dock .tactical-forecast{display:none}
+ .app .tactical-forecast.has-preview{display:block;position:absolute;bottom:calc(100% + 10px);width:100%;pointer-events:auto}
+ .app .tactical-forecast h2,.app .mobile-dock:has(.has-preview) :is(#action-hint,#combat-report),.app:has(.radial-overlay) :is(#combat-report,#command-cancel){display:none!important}
+ .app #command-cancel{bottom:calc(var(--bottom) + 124px);left:var(--left);background:var(--glass);border:var(--rim);border-radius:24px}
+ .battlefield .radial-menu{background:radial-gradient(closest-side,transparent 51%,#09142ba8 68%,#ffe5a897 69%,#0a1c3699 70%,transparent 89%)}
+ .battlefield .radial-menu>button{background:var(--glass);border:1px solid var(--accent,#ffe3a4);color:white;width:60px;height:60px;box-shadow:0 0 0 3px #081124d9,0 5px 12px #061228aa}
+ .radial-menu [data-wheel=move]{--accent:#68d5ff}
+ .radial-menu [data-wheel=attack]{--accent:#ff8f78}
+ .radial-menu [data-wheel=spell]{--accent:#daa1ff}
+ .radial-menu [data-wheel=heal]{--accent:#65ffca}
+ .radial-menu svg{color:var(--accent,inherit)}
+ .battlefield .radial-menu>button[aria-disabled]{color:#bac7d8;border-color:#778698;background:#142238ed}
+ .radial-menu [aria-disabled] svg{opacity:.62}
+ .app .radial-menu>button[data-wheel=summon]:not([aria-disabled]),.app .radial-menu>button.coach-command:not([aria-disabled]),#bc-place{color:#301d08;background:linear-gradient(#fff1ae,#efbd5d);border-color:#fff1bc;font-weight:750}
+ .app button:active:not([aria-disabled]),#mobile-sheet button:active{filter:brightness(1.28)}
+}
+
+@media(max-width:960px){
+ #mobile-sheet[data-kind=summons][data-edge]{width:min(100%,480px);max-width:100%;height:min(304px,90dvh);max-height:90dvh;margin:auto auto env(safe-area-inset-bottom);border:1px solid #7898af;border-radius:24px 24px 0 0;background:linear-gradient(150deg,#1c3552,#091728);box-shadow:0 -6px 30px #09173355;color:white}
+ #mobile-sheet[data-kind=summons][data-edge=top]{margin:env(safe-area-inset-top) auto auto;border-radius:0 0 24px 24px}
+ #mobile-sheet[data-kind=summons] .sheet-header{background:none;border:0}
+ #mobile-sheet[data-kind=summons] h2{font-size:18px;color:white}
+ #mobile-sheet[data-kind=summons] #mobile-sheet-body .summon-panel{background:none;box-shadow:none;gap:6px;padding:0;border:none;flex-direction:column;overflow:auto}
+ #mobile-sheet-body #element-tabs{display:flex;gap:5px;flex:none;padding:0}
+ #mobile-sheet-body #element-tabs button{flex:1;color:#cbdfef;background:#10233c;border:1px solid #455e76;height:44px}
+ #mobile-sheet-body #element-tabs button.active{background:#32547a;color:#fff;border-color:#a0daff}
+ #mobile-sheet-body #summon-list{flex:1 0 122px;flex-direction:row;overflow:auto hidden;gap:7px;scroll-snap-type:x proximity;scrollbar-width:none;padding:2px}
+ #mobile-sheet-body #summon-list .summon-card{--tone:#755332;scroll-snap-align:start;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;gap:2px;flex:0 0 calc((100% - 21px)/4);height:100%;background:linear-gradient(var(--tone),#16263e 76%);border:1px solid #a1caec58;border-radius:14px}
+ #mobile-sheet-body #summon-list [data-affinity=water]{--tone:#225a83}
+ #mobile-sheet-body #summon-list [data-affinity=wind]{--tone:#21604e}
+ #mobile-sheet-body #summon-list [data-affinity=fire]{--tone:#803d37}
+ #mobile-sheet-body #summon-list [aria-pressed=true]{border:2px solid #ffcd63;box-shadow:0 0 9px #ffcd635e}
+ #mobile-sheet-body #summon-list .summon-card:before{content:attr(data-glyph);position:absolute;left:5px;top:3px;color:white;font-size:11px}
+ #mobile-sheet-body #summon-list img{width:56px;height:62px;object-fit:contain;image-rendering:pixelated;background:none;border:none}
+ #mobile-sheet-body #summon-list .summon-name small,#mobile-sheet-body #summon-list .summon-mp,#mobile-sheet-body .summon-note,#mobile-sheet-body #summon-list .cost small{display:none!important}
+ #mobile-sheet-body #summon-list .summon-name strong{font-size:12px;white-space:normal;line-height:1.15;text-align:center;word-break:keep-all}
+ #mobile-sheet-body #summon-list .cost{font-size:13px;color:#9ce6ff;background:none;padding:0}
+ #mobile-sheet-body .deck-footer{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:50px}
+ #bc-stats{font-size:14px}
+ #bc-stats small{display:block;color:#c0d8eb;margin-top:2px}
+ #bc-place{border-radius:14px;min-height:44px;padding:0 12px;font-size:14px;flex:none}
+ .app .mobile-dock .mobile-tabs{display:contents!important}
+ .app .mobile-tabs button:not(#mobile-focus){display:none}
+ .app #mobile-focus{position:fixed;right:var(--right);top:calc(var(--top) + 152px);width:44px}
+ #mobile-focus span{display:none}
+ .app:has(.radial-overlay) :is(.field-top,#mobile-focus){visibility:hidden}
+}
+@media(max-width:960px) and (orientation:landscape){
+ .app .mobile-dock{width:clamp(260px,38vw,340px);margin-left:0;flex-direction:row}
+ .app .mobile-dock .tactical-forecast.has-preview{max-height:58dvh;overflow:auto}
+ .app .timeline{width:32vw}
+ #mobile-sheet[data-kind=summons][data-side][data-edge]{width:min(43vw,370px);height:min(312px,96dvh);max-height:96dvh;margin:auto max(6px,env(safe-area-inset-right)) auto auto;border-radius:22px}
+ #mobile-sheet[data-kind=summons][data-side=left][data-edge]{margin:auto auto auto max(6px,env(safe-area-inset-left))}
+ .app:has(.radial-overlay) :is(.timeline,.mobile-dock){visibility:hidden}
+}
+@media(max-width:960px) and (prefers-reduced-motion:no-preference){
+ .radial-menu{animation:ring-open .18s ease-out}
+ #mobile-sheet-body [aria-pressed=true] img{animation:spirit-idle 1.7s ease-in-out infinite;transform-origin:center bottom}
+ .radial-menu button:active{scale:.95}
+}
+@keyframes ring-open{from{opacity:.3;scale:.93;transform-origin:0 0}to{opacity:1;scale:1;transform-origin:0 0}}
+@keyframes spirit-idle{50%{transform:translateY(-3px) scaleY(1.035)}}
+
+@media(max-width:960px){
+ .app #range-panel summary span{background:none;border:0;padding:0;white-space:nowrap}
+ .app #range-panel summary{border-radius:50%}
+ .app .radial-menu>button[data-wheel=summon]:not([aria-disabled]) svg{color:#38210a}
+ .app .timeline{width:min(66vw,205px)}
+ .app #order-list{gap:7px}
+ .app .timeline #order-list .planned small{max-width:47px}
+ .app .mobile-dock #mobile-unit-summary small{white-space:nowrap}
+ .app:has(.radial-overlay) #action-hint{visibility:hidden}
+ .app:has(#range-panel[open]) .field-top{z-index:22}
+ .app #range-panel[open]~button{visibility:hidden}
+ #mobile-sheet-body #summon-list .summon-card .summon-name{flex:0 0 auto;margin:2px 0}
+ #mobile-sheet-body #summon-list .cost b{background:none;border:none}
+}
+
+@media(max-width:960px) and (max-height:690px) and (orientation:portrait){
+ #mobile-sheet[data-kind=summons][data-edge]{height:min(268px,88dvh)}
+ #mobile-sheet-body #summon-list{flex-basis:102px}
+ #mobile-sheet-body #summon-list img{height:46px}
+ #mobile-sheet[data-kind=summons] #mobile-sheet-body .summon-panel{gap:2px}
+}
+@media(max-width:960px){
+ .app:has(.radial-overlay) :is(.battle-tools,.timeline,.mobile-dock) *{pointer-events:none}
+}
+
+@media(max-width:960px){
+ .app #range-panel[open] summary{background:#254563;color:#fff;border-color:#ffda79}
+ .app #range-panel .range-options,.app .spell-picker,.app #target-preview{background:var(--glass);border:var(--rim);border-radius:18px;color:#fff}
+ .app #range-panel .chips button,.app .spell-picker .spell-row{background:#152b43;border:1px solid #4c6580;color:#deefff}
+ .app #range-panel .chips :is(.active,[aria-pressed=true]){color:#281a09;background:#ffdf91}
+}
 </style></head>
 <body>
-<div class="app">
+<div class="app"><div class="battle-tools">
+  <button id="bc-stage" data-mobile-panel="info"></button>
+  <button id="bc-clock" data-mobile-panel="info"></button>
+  <button data-mobile-panel="menu" aria-label="게임 메뉴">☰</button>
+</div>
   <header class="topbar"><a class="brand" href="#" id="brand-home" aria-label="원정 지도 열기"><span class="brand-mark">V</span><span>VANTAGE <b>TACTICS</b><small id="mobile-stage">소환사의 여정</small></span></a><div class="chapter"><span class="eyebrow" id="stage-label">CHAPTER 01 · THE WANDERER</span><h1 id="stage-title">나그네의 숲</h1></div><nav><button id="fullscreen-btn" class="icon-button" aria-label="전체화면으로 플레이" aria-pressed="false" title="전체화면으로 플레이">⛶</button><button class="mobile-menu-trigger" data-mobile-panel="menu" aria-label="게임 메뉴">☰</button><button id="campaign-btn" class="nav-button">◈ <span>원정 지도</span></button><button id="custom-btn" class="nav-button">✎ <span>창작 공방</span></button><button id="help-btn" class="icon-button" aria-label="게임 도움말">?</button><button id="sound-btn" class="icon-button" aria-label="소리 켜기" aria-pressed="false">♫</button><button id="audio-settings-btn" class="icon-button" aria-label="음악·효과음·진동 설정" title="음악·효과음·진동 설정">☷</button></nav></header>
   <section class="timeline"><div class="timeline-title"><span class="eyebrow">TURN ORDER</span><strong>행동 순서</strong><small id="clock-label">TIME 000</small></div><div class="order-list" id="order-list"></div><div class="timeline-end"><span class="live-dot"></span><span id="turn-team">나의 턴</span><button id="speed-btn" title="전투 연출 속도">연출 ×1</button></div></section>
   <div id="mobile-resource-slot"></div>
@@ -781,18 +922,18 @@ body:has(#mobile-resources details[open]) .fps-meter{visibility:hidden}
       <button class="quiet-button" id="restart-btn">↻ 이 전투 다시 시작</button><span class="build-note">BUILD 0.2 · 문서 기반 규칙</span>
     </aside>
     <section class="battlefield" aria-label="헥사 전장"><div id="fps-meter" class="fps-meter" aria-hidden="true" hidden></div><div class="field-top"><div class="field-title"><span class="live-dot"></span><span id="field-status">아군 행동 선택</span></div><button id="danger-btn" class="danger-toggle" aria-pressed="false" title="보이는 모든 적의 이동 + 공격 범위">⚠ 위험</button><div class="camera-controls"><button id="zoom-out" aria-label="축소">−</button><button id="fit-btn" aria-label="전장 전체 보기">⌖</button><button id="zoom-in" aria-label="확대">+</button></div></div><div class="mobile-resources" id="mobile-resources"></div><details class="range-panel" id="range-panel"><summary aria-label="범위 보기 설정"><span>범위 보기</span></summary><div class="range-options"><label>기준 유닛<select id="range-subject"><option value="active">행동 유닛</option><option value="selected">선택 유닛 (관찰)</option></select></label><label>표시<select id="range-view"><option value="auto">현재 행동</option><option value="attack">현재 공격</option><option value="magic">현재 마법</option><option value="move-attack">이동 + 공격</option><option value="move-magic">이동 + 마법</option></select></label><label id="range-spell-label">마법<select id="range-spell"></select></label><small>관찰 중에는 행동하지 않습니다.</small></div></details><div id="range-legend" class="range-legend" aria-live="polite"></div><div id="target-preview" class="target-preview" hidden><div id="target-summary"></div><button id="target-confirm">대상 확정 · 시전</button><button id="target-cancel">취소</button></div><canvas id="battle-canvas" tabindex="0" aria-label="헥사 전장. 방향키로 타일 탐색, Enter로 선택, M 이동, Z 이동 취소, A 공격, S 소환, H 치유, 스페이스 대기."></canvas><div id="tile-tooltip" class="tile-tooltip hidden"></div><div id="turn-banner" class="turn-banner hidden"></div><div class="field-bottom"><span><i class="legend-dot friendly"></i> 아군 <i class="legend-dot enemy"></i> 적군 <i class="legend-dot stone"></i> 마석</span><span>드래그 이동 · 스크롤 확대</span></div><div id="action-hint" class="action-hint">이동할 타일을 선택하세요</div><div class="action-bar" id="action-bar"></div></section>
-    <aside class="right-panel"><details id="combat-report" class="combat-report" hidden><summary>최근 교전 결과 <span>펼치기 / 접기</span></summary><div id="combat-report-rows" role="log" aria-live="polite" aria-label="실제 받은 피해와 남은 HP"></div></details><section class="panel unit-panel" id="unit-panel"></section><section class="panel summon-panel"><div class="section-heading"><span>정령 도감</span><span class="tiny" id="catalog-count">4 / 24</span></div><div class="element-tabs" id="element-tabs"><button data-element="all" class="active">전체</button><button data-element="earth" aria-label="대지 정령">◆ 지</button><button data-element="water" aria-label="물 정령">◈ 수</button><button data-element="fire" aria-label="불 정령">✦ 화</button><button data-element="wind" aria-label="천 정령">❋ 천</button></div><div class="summon-list" id="summon-list"></div><p class="summon-note">MP는 소환 비용 · 아군 공용 MP에서 차감</p></section><section class="panel journal"><div class="section-heading"><span>전투 기록</span><span class="tiny">전투 기록</span></div><div id="battle-log" role="log" aria-live="polite"></div></section></aside>
+    <aside class="right-panel"><details id="combat-report" class="combat-report" hidden><summary>최근 교전 결과 <span>펼치기 / 접기</span></summary><div id="combat-report-rows" role="log" aria-live="polite" aria-label="실제 받은 피해와 남은 HP"></div></details><section class="panel unit-panel" id="unit-panel"></section><section class="panel summon-panel"><div class="section-heading"><span>정령 도감</span><span class="tiny" id="catalog-count">4 / 24</span></div><div class="element-tabs" id="element-tabs"><button data-element="all" class="active">전체</button><button data-element="earth" aria-label="대지 정령">◆ 지</button><button data-element="water" aria-label="물 정령">◈ 수</button><button data-element="fire" aria-label="불 정령">✦ 화</button><button data-element="wind" aria-label="천 정령">❋ 천</button></div><div class="summon-list" id="summon-list"></div><div class="deck-footer"><div id="bc-stats" aria-live="polite"></div><button id="bc-place">위치 선택 →</button></div><p class="summon-note">MP는 소환 비용 · 아군 공용 MP에서 차감</p></section><section class="panel journal"><div class="section-heading"><span>전투 기록</span><span class="tiny">전투 기록</span></div><div id="battle-log" role="log" aria-live="polite"></div></section></aside>
   </main>
-  <section class="mobile-dock" aria-label="전투 조작"><button id="mobile-unit-summary" data-mobile-panel="unit" aria-label="선택 유닛 상세"></button><div id="mobile-action-slot"></div><nav class="mobile-tabs" aria-label="전투 정보"><button data-mobile-panel="summons">◇ <span>정령</span></button><button data-mobile-panel="info">◈ <span>전황</span></button><button id="mobile-focus">⌖ <span>내 유닛</span></button><button data-mobile-panel="menu">☰ <span>메뉴</span></button></nav></section>
+  <section class="mobile-dock" aria-label="전투 조작"><button id="mobile-unit-summary" data-mobile-panel="unit" aria-label="선택 유닛 상세"></button><button id="bc-mana" data-mobile-panel="info" aria-label="마나 수급 상세"></button><div id="mobile-action-slot"></div><nav class="mobile-tabs" aria-label="전투 정보"><button id="catalog-access" data-mobile-panel="summons">◇ <span>정령</span></button><button data-mobile-panel="info">◈ <span>전황</span></button><button id="mobile-focus">⌖ <span>내 유닛</span></button><button data-mobile-panel="menu">☰ <span>메뉴</span></button></nav></section>
   <footer><span>VANTAGE TACTICS <i>·</i> A SUMMONER’S JOURNEY</span><span id="save-status">진행 상황 자동 저장</span><a href="lab.html" style="color:inherit;margin-right:16px">전술 실험실</a><button id="save-btn">전투 저장</button><button id="title-btn">타이틀</button><button id="slots-btn">저장 · 불러오기</button></footer>
 </div>
 <dialog id="mobile-sheet" aria-labelledby="mobile-sheet-title"><header class="sheet-header"><h2 id="mobile-sheet-title"></h2><button id="mobile-sheet-close" aria-label="패널 닫기">✕</button></header><div id="mobile-sheet-body"></div></dialog>
-<div id="mobile-menu" hidden><p>전투는 자동 저장됩니다.</p><button data-menu-target="campaign-btn">◈ 원정 지도</button><button data-menu-target="audio-settings-btn">⚙ 설정 · 소리</button><button data-menu-target="custom-btn">✎ 캐릭터 공방</button><button data-menu-target="help-btn">? 플레이 방법</button><button data-menu-target="slots-btn">▤ 저장 · 불러오기</button><button data-menu-target="title-btn">⌂ 타이틀 화면</button><button data-menu-target="restart-btn">↻ 전투 다시 시작</button><a href="lab.html">전술 실험실 →</a></div>
+<div id="mobile-menu" hidden><button data-menu-target="catalog-access">정령 도감</button><button data-menu-target="speed-btn">연출 속도 변경</button><button data-menu-target="fullscreen-btn">전체 화면 전환</button><button data-menu-target="fit-btn">전장 전체 보기</button><button data-menu-target="zoom-in">확대</button><button data-menu-target="zoom-out">축소</button><p>전투는 자동 저장됩니다.</p><button data-menu-target="campaign-btn">◈ 원정 지도</button><button data-menu-target="audio-settings-btn">⚙ 설정 · 소리</button><button data-menu-target="custom-btn">✎ 캐릭터 공방</button><button data-menu-target="help-btn">? 플레이 방법</button><button data-menu-target="slots-btn">▤ 저장 · 불러오기</button><button data-menu-target="title-btn">⌂ 타이틀 화면</button><button data-menu-target="restart-btn">↻ 전투 다시 시작</button><a href="lab.html">전술 실험실 →</a></div>
 <div id="toast" role="status" class="toast hidden"></div>
 <dialog id="fullscreen-help" aria-labelledby="fullscreen-help-title"><h2 id="fullscreen-help-title">주소창 없이 플레이하기</h2><p>이 브라우저에서는 전체화면 전환을 사용할 수 없습니다. 홈 화면에 추가한 뒤 게임 아이콘으로 실행해 주세요.</p><p><strong>iPhone · iPad</strong><br>Safari에서 공유 → 홈 화면에 추가 → 웹 앱으로 열기(표시되는 경우)를 켜고 추가하세요.</p><p><strong>Android</strong><br>Chrome에서 ⋮ 메뉴 → 홈 화면에 추가 또는 앱 설치를 선택하세요.</p><p>앱 안에서 열린 브라우저라면 먼저 Safari 또는 Chrome으로 여세요.</p><button id="fullscreen-help-close">확인 · 게임으로</button></dialog>
 <dialog id="main-dialog"><div id="dialog-content"></div></dialog>
 <script src="assets/reference-media.js"></script><script>(()=>{'use strict';
-const LAB_BUILD="14c5d841ced084d90bf182cbbbe22d6414d8cc390cf7c780f04c041510fa4b89";
+const LAB_BUILD="88fbaa0356389c465fb7b688e3f96878afb4ca9256d3e4dad09d89532f2dc69a";
 
 // Generated by scripts/export-v2-reference.py. Numeric records only. See docs/V2_RESTORATION_STATUS.md.
 const V2_RULE_TABLES={"sourceSha256":"daa647ff03cc1437fe5ade458f6a43a7138e8bfb820a86fb1b661ca75895819f","oaScale":[481,451,424,398,374,351,329,309,290,273,256,240,226,212,199,187,175,165,155,145,136],"damage":[0,0,0,0,0,5,12,22,40,60,80,100,120,140,160,190,230,290,380,490,610,740,870,1000,1130,1260,1390,1520,1650,1780,1910,2030,2150,2260,2370,2470,2570,2670,2770,2870,2970,3070,3170,3270,3370,3470,3570,3670,3770,3870,3970,4070,4170,4270,4370,4470,4570,4670,4770,4870],"statusMinutes":[10,15,20,25,30,35,40,45,50,55,60,65,70,80,90,100,110,120,140,160,180,200,220,240,260,280,300,320,340,360,380],"element":[[16,16,16,16,16],[10,6,16,10,1],[10,1,6,16,10],[10,10,1,6,16],[10,16,10,1,6]],"terrainPercent":[100,100,80,100,100,100,100,90,80,75,100,100,70,70,70,70,100],"moveCost":[[1,2,2,127,2,3,1,127,127,127,127,127,1,127,127,127,127],[1,2,2,2,2,3,1,2,3,3,127,127,1,2,3,3,127],[127,127,127,1,127,127,127,1,1,1,127,127,127,1,1,1,127],[2,3,3,1,3,3,2,1,1,1,127,127,2,1,1,1,127],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,127]],"landing":[[1,1,1,0,1,1,1,0,0,0,0,0,1,0,0,0,0],[1,1,1,1,1,1,1,1,1,1,0,0,1,1,1,1,0],[0,0,0,1,0,0,0,1,1,1,0,0,0,1,1,1,0],[1,1,1,1,1,1,1,1,1,1,0,0,1,1,1,1,0],[1,1,1,0,1,1,1,0,0,0,0,0,1,0,0,0,0]],"rayX":[-2,-1,1,2,1,-1],"rayY":[0,-1,-1,0,1,1]};
@@ -1940,7 +2081,7 @@ function drawClimate(c,stage,now,w,h,reduced,quality){
 }
 class Renderer {
   constructor(canvas,callbacks){this.canvas=canvas;this.ctx=canvas.getContext('2d');this.callbacks=callbacks;this.width=0;this.height=0;this.scale=1;this.pan={x:0,y:0};this.effects=[];this.playbackUntil=0;this.speed=1;this.followId=null;this.hover=null;this.focus=null;this.battle=null;this.mode='move';this.highlight=new Set();this.targets=new Set();this.pointers=new Map();this.reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;this.lastFrame=0;this.bind();new ResizeObserver(()=>this.resize()).observe(canvas);this.loop=this.loop.bind(this);requestAnimationFrame(this.loop);}
-  setBattle(b){this.battle=b;this.effects=[];this.playbackUntil=0;this.followId=null;this.manualCamera=false;this.hover=null;this.focus=null;this.fit();if(matchMedia('(max-width:960px)').matches&&b.active){this.scale=Math.max(this.scale,.85);this.focusUnit(b.active,true);}this.prepareTerrain();}
+  setBattle(b){this.battle=b;this.effects=[];this.playbackUntil=0;this.followId=null;this.manualCamera=false;this.hover=null;this.focus=null;this.fit();if(matchMedia('(max-width:960px)').matches&&b.active){this.scale=Math.max(this.scale,1.02);this.focusUnit(b.active,true);}this.prepareTerrain();}
   setSpeed(value){this.speed=presentationRate(value);}
   followActor(u,reset=false){if(reset)this.manualCamera=false;if(!this.manualCamera)this.followId=u&&this.battle.visibleUnit(u)?u.id:null;}
   motion(u,now){
@@ -1956,8 +2097,8 @@ class Renderer {
     this.pan.x+=(this.width/2-p.x*this.scale-this.pan.x)*factor;
     this.pan.y+=(Math.max(100,(this.height-50)/2)-p.y*this.scale-this.pan.y)*factor;
   }
-  focusUnit(u,force=false){if(!u)return;const t=this.battle.tiles.get(key(u)),s=this.screen(t);if(force||s.x<65||s.x>this.width-65||s.y<100||s.y>this.height-160){const p=this.point(t),goal={x:this.width/2-p.x*this.scale,y:Math.max(100,(this.height-50)/2)-p.y*this.scale};if(force||this.reduced||!this.lastFrame){this.pan=goal;this.camGoal=null;}else this.camGoal=goal;}}
-  resize(){const previousWidth=this.width,previousHeight=this.height;const rect=this.canvas.getBoundingClientRect();this.width=rect.width;this.height=rect.height;const dpr=Math.min(2,devicePixelRatio||1);const keep=previousWidth>0&&Math.abs(previousWidth-this.width)<1;let snap=null;if(keep&&this.canvas.width&&typeof document!=='undefined'){snap=document.createElement('canvas');snap.width=this.canvas.width;snap.height=this.canvas.height;snap.getContext('2d').drawImage(this.canvas,0,0);}this.canvas.width=Math.round(rect.width*dpr);this.canvas.height=Math.round(rect.height*dpr);this.dpr=dpr;if(keep){if(snap)this.ctx.drawImage(snap,0,Math.round((this.height-previousHeight)/2*dpr));this.pan.y+=(this.height-previousHeight)/2;return;}this.fit();if(matchMedia('(max-width:960px)').matches&&this.battle?.active){this.scale=Math.max(this.scale,.85);this.focusUnit(this.battle.active,true);}}
+  focusUnit(u,force=false){if(!u)return;const t=this.battle.tiles.get(key(u)),s=this.screen(t);if(force||s.x<65||s.x>this.width-65||s.y<100||s.y>this.height-160){const p=this.point(t),goal={x:this.width/2-p.x*this.scale,y:Math.max(100,this.height/2+(this.width<=960?12:-25))-p.y*this.scale};if(force||this.reduced||!this.lastFrame){this.pan=goal;this.camGoal=null;}else this.camGoal=goal;}}
+  resize(){const previousWidth=this.width,previousHeight=this.height;const rect=this.canvas.getBoundingClientRect();this.width=rect.width;this.height=rect.height;const dpr=Math.min(2,devicePixelRatio||1);const keep=previousWidth>0&&Math.abs(previousWidth-this.width)<1;let snap=null;if(keep&&this.canvas.width&&typeof document!=='undefined'){snap=document.createElement('canvas');snap.width=this.canvas.width;snap.height=this.canvas.height;snap.getContext('2d').drawImage(this.canvas,0,0);}this.canvas.width=Math.round(rect.width*dpr);this.canvas.height=Math.round(rect.height*dpr);this.dpr=dpr;if(keep){if(snap)this.ctx.drawImage(snap,0,Math.round((this.height-previousHeight)/2*dpr));this.pan.y+=(this.height-previousHeight)/2;return;}this.fit();if(matchMedia('(max-width:960px)').matches&&this.battle?.active){this.scale=Math.max(this.scale,1.02);this.focusUnit(this.battle.active,true);}}
   point(t){const p=hexToPixel(t,38);return {x:p.x,y:p.y*.74-t.elevation*10};}
   fit(){if(!this.battle||!this.width)return;const ps=this.battle.stage.tiles.filter(t=>t.terrain!=='void').map(t=>this.point(t)),xs=ps.map(p=>p.x),ys=ps.map(p=>p.y),minX=Math.min(...xs)-40,maxX=Math.max(...xs)+40,minY=Math.min(...ys)-75,maxY=Math.max(...ys)+45;this.scale=Math.min((this.width-32)/(maxX-minX),(this.height-165)/(maxY-minY),1.65);this.baseScale=this.scale;this.pan={x:this.width/2-(minX+maxX)/2*this.scale,y:(this.height-85)/2-(minY+maxY)/2*this.scale};}
   zoom(factor,at={x:this.width/2,y:this.height/2}){this.followId=null;this.manualCamera=true;const s=Math.min(2.8,Math.max(this.baseScale*.65,this.scale*factor)),ratio=s/this.scale;this.pan.x=at.x-(at.x-this.pan.x)*ratio;this.pan.y=at.y-(at.y-this.pan.y)*ratio;this.scale=s;}
@@ -2000,9 +2141,20 @@ class Renderer {
   terrainTexture(type){
     this.terrainTextures??=new Map();if(this.terrainTextures.has(type))return this.terrainTextures.get(type);
     if(typeof document==='undefined')return null;
-    const canvas=document.createElement('canvas');canvas.width=canvas.height=64;const g=canvas.getContext('2d'),base=TERRAIN[type].color;
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=64;const g=canvas.getContext('2d'),base=({grass:'#97c55f',forest:'#73ab56',water:'#196399',deep_water:'#124882'})[type]||TERRAIN[type].color;
     const rgb=[1,3,5].map(i=>parseInt(base.slice(i,i+2),16)),palette=[-.065,-.025,0,.025,.055].map(v=>`rgb(${rgb.map(c=>Math.round(Math.max(0,Math.min(255,c+v*255)))).join(',')})`),pixels=terrainTexels(type);
     for(let y=0;y<64;y++)for(let x=0;x<64;x++){g.fillStyle=palette[pixels[y*64+x]];g.fillRect(x,y,1,1);}
+    // Paint once per material. The flecks must stay fixed while the camera pans.
+    for(let i=0;i<70;i++){
+      const x=(Math.imul(i+15,2654435761)>>>14)%64,y=(Math.imul(i*i+3,1597334677)>>>13)%64;
+      if(type.includes('water')&&i>27)break;
+      if(type.includes('water')){
+        g.fillStyle=i%8?'#70daff65':'#b4faffad';g.fillRect(x,y,2+i%6,1);
+      }else if(type==='grass'||type==='forest'){
+        g.fillStyle='#36623980';g.fillRect(x,y,3,2);
+        g.fillStyle=i%6?'#e0ee83':'#fff0bf';g.fillRect(x+1,y-1,2,2);
+      }
+    }
     this.terrainTextures.set(type,canvas);return canvas;
   }
   terrainBase(t,edges=true){
@@ -2011,10 +2163,23 @@ class Renderer {
     const vertices=[0,1,2,3,4].map(i=>({x:p.x+Math.cos((i*60-30)*Math.PI/180)*37,y:p.y+Math.sin((i*60-30)*Math.PI/180)*37*.74}));
     c.save();c.beginPath();vertices.forEach((v,i)=>i?c.lineTo(v.x,v.y):c.moveTo(v.x,v.y));for(const v of [...vertices].reverse())c.lineTo(v.x,v.y+h);c.closePath();c.fillStyle=terrain.side;c.fill();c.clip();
     for(let y=p.y-14;y<p.y+29+h;y+=5){c.fillStyle=Math.round(y)%2?'#17271f30':'#e5d7ae24';c.fillRect(p.x-34,y,68,1);}
-    c.restore();this.hex(p.x,p.y);const texture=this.terrainTexture(t.terrain);c.fillStyle=(texture&&c.createPattern(texture,'repeat'))||terrain.color;c.fill();
-    if(edges)this.terrainEdges(t);
-    this.hex(p.x,p.y);c.strokeStyle='#d2dba526';c.lineWidth=.7;c.stroke();
-    c.beginPath();c.moveTo(p.x-32,p.y-13.7);c.lineTo(p.x,p.y-27.4);c.lineTo(p.x+32,p.y-13.7);c.strokeStyle='#f2e2b54a';c.lineWidth=1;c.stroke();
+    if(!t.terrain.includes('water')){
+      for(let j=-33;j<33;j+=3){
+        const y=p.y+27-Math.abs(j)*.43;
+        c.fillStyle=['#615665','#8c7567','#77665d','#a58767'][Math.abs(j*7+t.elevation)%4];
+        c.fillRect(p.x+j,y,3,Math.min(h,5+Math.abs(j*17+t.elevation)%7));
+        for(let depth=9;depth<h;depth+=6){
+          const band=Math.abs(Math.floor((j+depth)/8)+t.elevation*5+depth)%4;
+          c.fillStyle=depth>h-7?'#404256':['#78695e','#5c5559','#70615b','#857362'][band];
+          c.fillRect(p.x+j,y+depth,3,Math.min(6,h-depth));
+          c.fillStyle='#322c3940';c.fillRect(p.x+j,y+depth,3,1);
+        }
+        c.fillStyle='#637a40';c.fillRect(p.x+j,y,3,2+Math.abs(j*j+7*t.elevation)%5);
+      }
+    }
+    c.restore();this.hex(p.x,p.y,38.7);const texture=this.terrainTexture(t.terrain);c.fillStyle=(texture&&c.createPattern(texture,'repeat'))||terrain.color;c.fill();
+    if(edges){this.terrainEdges(t);this.hex(p.x,p.y,38.7);}
+    c.strokeStyle=t.terrain.includes('water')?'#123e641c':'#25442355';c.lineWidth=.8;c.stroke();
   }
   terrainEdges(t){
     const c=this.ctx,p=this.point(t);
@@ -2024,7 +2189,10 @@ class Renderer {
       const [dq,dr]=terrainDirections[i],neighbor=this.battle.tiles.get(`${t.q+dq},${t.r+dr}`);if(!neighbor||neighbor.terrain===t.terrain||neighbor.terrain==='void')continue;
       const angle=i*Math.PI/3,edge=[angle-Math.PI/6,angle+Math.PI/6].map(a=>({x:p.x+Math.cos(a)*37,y:p.y+Math.sin(a)*37*.74}));
       c.beginPath();c.moveTo(edge[0].x,edge[0].y);c.lineTo(edge[1].x,edge[1].y);c.strokeStyle=TERRAIN[neighbor.terrain].color+'70';c.lineWidth=5;c.stroke();
-      if(['water','deep_water'].includes(t.terrain)&&!['water','deep_water'].includes(neighbor.terrain)){c.setLineDash([3,3,7,4]);c.strokeStyle='#dce9c98c';c.lineWidth=1.5;c.stroke();c.setLineDash([]);}
+      if(['water','deep_water'].includes(t.terrain)&&!['water','deep_water'].includes(neighbor.terrain)){for(const [width,color] of [[35,'#1eb5c349'],[22,'#18caca79'],[12,'#68ead8bb'],[5,'#d9ffe2db']]){
+          c.lineWidth=width;c.strokeStyle=color;c.stroke();
+        }
+        c.setLineDash([3,3,7,4]);c.strokeStyle='#dce9c98c';c.lineWidth=1.5;c.stroke();c.setLineDash([]);}
     }
     c.restore();
   }
@@ -2076,9 +2244,12 @@ class Renderer {
     }
     this.ctx.drawImage(stamp,p.x-39,p.y-30);this.terrainEdges(t);
   }
+  commandColor(){
+    return ({summon:'#b992ff',spell:'#da8bff',heal:'#54ffd2',attack:'#ff8266',dismiss:'#ff7169'})[this.mode]||'#5dccff';
+  }
   tile(t,now){const c=this.ctx,p=this.point(t);
-    if(this.dangerArea?.has(key(t))){this.hex(p.x,p.y,33);c.fillStyle='#ff3b2a30';c.fill();c.strokeStyle='#ff7a6488';c.lineWidth=1.2;c.stroke();}if(this.highlight.has(key(t))){this.hex(p.x,p.y,35);c.fillStyle=this.mode==='summon'?'#a77dff6e':this.mode==='dismiss'?'#ff4a3a55':this.mode==='spell'||this.mode==='attack'?'#f39b7934':'#7fc8ff2e';c.fill();if(this.mode==='summon'){c.strokeStyle='#e6d4ffee';c.lineWidth=2.5;c.stroke();}}
-    if(this.rangeArea?.has(key(t))&&!this.highlight.has(key(t))){this.hex(p.x,p.y,35);c.fillStyle=this.quietRange?'#ff8a540a':this.rangeKind==='magic'?'#af7bf52a':'#ff8a5426';c.fill();}
+    if(this.dangerArea?.has(key(t))){this.hex(p.x,p.y,33);c.fillStyle='#ff3b2a30';c.fill();c.strokeStyle='#ff7a6488';c.lineWidth=1.2;c.stroke();}if(this.highlight.has(key(t))){this.hex(p.x,p.y,35);c.fillStyle=this.commandColor()+(this.mode==='move'?'28':'70');c.fill();c.strokeStyle=this.mode==='summon'?'#f7ebff':'#efffff68';c.lineWidth=this.mode==='summon'?2.4:.65;c.stroke();}
+    if(this.rangeArea?.has(key(t))&&!this.highlight.has(key(t))){this.hex(p.x,p.y,35);c.fillStyle=this.quietRange?'#ff8a540a':this.rangeKind==='magic'?'#ca82ff54':'#ff796451';c.fill();}
     if(this.effectArea?.has(key(t))){this.hex(p.x,p.y,33);c.fillStyle='#ffd45a66';c.fill();c.strokeStyle='#ffe480';c.lineWidth=2.5;c.stroke();c.save();c.clip();c.strokeStyle='#ffe99a99';c.lineWidth=1;for(let x=-55;x<55;x+=11){c.beginPath();c.moveTo(p.x+x,p.y-25);c.lineTo(p.x+x+45,p.y+25);c.stroke();}c.restore();}
     if(this.targets.has(key(t))){this.hex(p.x,p.y,34);c.strokeStyle='#ffdfd0';c.lineWidth=2.3;c.stroke();c.beginPath();c.arc(p.x,p.y+15,4,0,Math.PI*2);c.moveTo(p.x-7,p.y+15);c.lineTo(p.x+7,p.y+15);c.moveTo(p.x,p.y+8);c.lineTo(p.x,p.y+22);c.stroke();}
     if(this.previewOrigin===key(t)){this.hex(p.x,p.y,30);c.strokeStyle=this.landing?.threats?'#ff956d':'#89e0ff';c.lineWidth=3;c.stroke();}
@@ -2098,11 +2269,47 @@ class Renderer {
     }
     c.restore();
   }
+  grove(variant){
+    this.groves??=new Map();
+    if(this.groves.has(variant))return this.groves.get(variant);
+    const layer=document.createElement('canvas');layer.width=48;layer.height=48;
+    const g=layer.getContext('2d');
+    let seed=99321+variant*991;
+    const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+    const rect=(x,y,a,b,color)=>{g.fillStyle=color;g.fillRect(Math.round(x),Math.round(y),a,b)};
+ function oval(x,y,a,b,color){for(let i=-b;i<=b;i++){let n=Math.round(a*Math.sqrt(1-i*i/(b*b)));rect(x-n,y+i,2*n+1,1,color)}}
+
+    function tree(x,y,k){
+  const colors=['#102f3d','#16433f','#1c6049','#277e49','#449b4e','#76b94e','#abda61'];
+  oval(x+3,y+1,10,3,'#214c3999');rect(x-2,y-12,5,13,'#513f3c');rect(x-1,y-9,1,9,'#a57b4a');
+  for(let i=0;i<4;i++){
+    const X=x+Math.round(rnd()*3)-1,Y=y-8-i*5*k,b=Math.round((11-i*2)*k);
+    for(let j=0;j<=b;j++){
+     const r=Math.round(b-j*.89);
+     for(let m=-r;m<=r;m++){
+      const v=1.5+(j/b)*2.6-m/b+(Math.sin(m*2+i*3)+rnd())*.75;
+      rect(X+m,Y-j+Math.floor(Math.abs(m)*.23),1,2,colors[Math.min(6,Math.max(0,Math.floor(v+i*.38)))])
+     }
+    }
+  }
+ }
+
+    const x=24,y=35;
+
+   oval(x,y-1,18,7,'#22544056');const t0=.69+rnd()*.4;tree(x-9,y-3,t0);if(rnd()>.25)tree(x+8,y-5,.67+rnd()*.33);tree(x+Math.floor(rnd()*6)-3,y+6,.94+rnd()*.4)
+
+    this.groves.set(variant,layer);return layer;
+  }
   decoration(t){const c=this.ctx,p=this.point(t);if(this.battle.at(t)||this.battle.stones.some(s=>key(s)===key(t)))return;
-    if(t.terrain==='forest'){const x=p.x+7,y=p.y-3;c.fillStyle='#243e3055';c.beginPath();c.ellipse(x,y+7,15,6,0,0,TAU);c.fill();c.fillStyle='#6f6550';c.fillRect(x-2,y-18,4,25);for(let j=0;j<3;j++){c.fillStyle=['#2d4f3c','#365b41','#456d49'][j];c.beginPath();c.moveTo(x,y-47+j*12);c.lineTo(x-17+j*3,y-17+j*11);c.lineTo(x+17-j*3,y-17+j*11);c.closePath();c.fill();}c.fillStyle='#84a96c88';c.fillRect(x-3,y-34,3,8);}
+    if(t.terrain==='forest'&&typeof document!=='undefined'){
+      c.save();c.imageSmoothingEnabled=false;
+      if(this.highlight?.has(key(t))||this.effectArea?.has(key(t)))c.globalAlpha=.66;
+      c.drawImage(this.grove((t.q*31+t.r*17)&15),p.x-38,p.y-56,76,76);c.restore();
+    }
     if(t.terrain==='rock'){c.fillStyle='#667565';c.beginPath();c.moveTo(p.x-12,p.y+7);c.lineTo(p.x-10,p.y-5);c.lineTo(p.x,p.y-14);c.lineTo(p.x+12,p.y-6);c.lineTo(p.x+15,p.y+6);c.fill();c.fillStyle='#bcc3a7';c.beginPath();c.moveTo(p.x-10,p.y-5);c.lineTo(p.x,p.y-14);c.lineTo(p.x+12,p.y-6);c.lineTo(p.x,p.y);c.fill();}
   }
-  stone(s,now){const t=this.battle.tiles.get(key(s)),p=this.point(t),c=this.ctx,col=s.owner===0?'#7dffb0':s.owner===1?'#ff6a55':'#d8e6f5';this.hex(p.x,p.y,31);c.fillStyle=s.owner===0?'#2fd27270':s.owner===1?'#ff3d2a70':'#ffffff12';c.fill();c.strokeStyle=s.owner===0?'#7dffb0':s.owner===1?'#ff6a55':'#d8e6f566';c.lineWidth=s.owner===null?1.2:3.2;c.stroke();const a=this.battle.active;if(a&&a.team===0&&a.hp>0&&key(a)===key(s)&&s.owner!==0&&!a.isDecoy){const pulse=this.reduced?1:.6+.4*Math.sin(now/220);c.save();c.globalAlpha=pulse;c.setLineDash([5,4]);this.hex(p.x,p.y,34);c.strokeStyle='#7dffb0';c.lineWidth=2.5;c.stroke();c.setLineDash([]);c.restore();}c.fillStyle='#374d49';c.beginPath();c.ellipse(p.x,p.y+4,13,7,0,0,TAU);c.fill();c.strokeStyle=col+'99';c.lineWidth=1;c.beginPath();c.ellipse(p.x,p.y,17,9,0,0,TAU);c.stroke();const bob=this.reduced?0:Math.sin(now/700+s.q)*2;c.shadowBlur=14;c.shadowColor=col;c.fillStyle=col;c.beginPath();c.moveTo(p.x,p.y-32+bob);c.lineTo(p.x+8,p.y-19+bob);c.lineTo(p.x,p.y-5+bob);c.lineTo(p.x-8,p.y-19+bob);c.closePath();c.fill();c.shadowBlur=0;c.fillStyle='#ffffff99';c.beginPath();c.moveTo(p.x,p.y-32+bob);c.lineTo(p.x,p.y-5+bob);c.lineTo(p.x-8,p.y-19+bob);c.closePath();c.fill();}
+  stone(s,now){const t=this.battle.tiles.get(key(s)),p=this.point(t),c=this.ctx,col=s.owner===0?'#7dffb0':s.owner===1?'#ff6a55':'#d8e6f5';this.hex(p.x,p.y,31);c.fillStyle=s.owner===0?'#2fd27270':s.owner===1?'#ff3d2a70':'#ffffff12';c.fill();c.strokeStyle=s.owner===0?'#7dffb0':s.owner===1?'#ff6a55':'#d8e6f566';c.lineWidth=s.owner===null?1.2:3.2;c.stroke();const a=this.battle.active;if(a&&a.team===0&&a.hp>0&&key(a)===key(s)&&s.owner!==0&&!a.isDecoy){const pulse=this.reduced?1:.6+.4*Math.sin(now/220);c.save();c.globalAlpha=pulse;c.setLineDash([5,4]);this.hex(p.x,p.y,34);c.strokeStyle='#7dffb0';c.lineWidth=2.5;c.stroke();c.setLineDash([]);c.restore();}c.save();c.shadowBlur=16;c.shadowColor=col;
+    c.fillStyle='#244951';c.beginPath();c.ellipse(p.x,p.y+4,20,9,0,0,TAU);c.fill();c.restore();c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.ellipse(p.x,p.y,17,7,0,0,TAU);c.stroke();const bob=this.reduced?0:Math.sin(now/700+s.q)*2;c.shadowBlur=19;c.shadowColor=col;c.fillStyle=col;c.beginPath();c.moveTo(p.x,p.y-32+bob);c.lineTo(p.x+8,p.y-19+bob);c.lineTo(p.x,p.y-5+bob);c.lineTo(p.x-8,p.y-19+bob);c.closePath();c.fill();c.shadowBlur=0;c.fillStyle='#ffffff99';c.beginPath();c.moveTo(p.x,p.y-32+bob);c.lineTo(p.x,p.y-5+bob);c.lineTo(p.x-8,p.y-19+bob);c.closePath();c.fill();}
   // Ground units breathe (foot-anchored squash); only fliers bob in the air. Walking frames follow distance, not time.
   unit(u,now){const c=this.ctx,p=this.motion(u,now),flying=movementType(u)===4;const bob=this.reduced||!flying?0:Math.sin(now/(400+((u.sourceIndex??0)%5)*15)+u.id)*1.6;this.contactShadow(p);
     if(!this.reduced&&this.ambience!=='low'&&this.speed<2&&u.aquatic&&p.cell&&['water','deep_water'].includes(this.battle.tiles.get(key(p.cell))?.terrain)){
@@ -2114,7 +2321,7 @@ class Renderer {
       const t=Math.min(1,(now-arrival.start)/arrival.duration/.65);
       c.globalAlpha=.15+.85*t*t;c.translate(0,-12*(1-t));
     }
-    if(!native&&[2,3,4].includes(u.facing)){c.translate((p.x+kx)*2,0);c.scale(-1,1);}const anim={state,frame,soft:this.softPixels,progress:fx?(now-fx.start)/fx.duration:undefined,reduced:this.reduced,pose};paintSprite(c,p.moving?{...u,facing:direction(p.from,p.to)}:u,p.x+kx,p.y+2+bob+ky,1.65,anim);c.restore();if(!this.reduced&&this.speed<2&&(u.statuses?.freeze||u.statuses?.petrify)){
+    if(!native&&[2,3,4].includes(u.facing)){c.translate((p.x+kx)*2,0);c.scale(-1,1);}const anim={state,frame,soft:this.softPixels,progress:fx?(now-fx.start)/fx.duration:undefined,reduced:this.reduced,pose};paintSprite(c,p.moving?{...u,facing:direction(p.from,p.to)}:u,p.x+kx,p.y+2+bob+ky,1.94,anim);c.restore();if(!this.reduced&&this.speed<2&&(u.statuses?.freeze||u.statuses?.petrify)){
       const ice=this.battle.hasStatus(u,'freeze');
       if(ice||this.battle.hasStatus(u,'petrify')){
         c.save();c.translate(p.x,p.y);c.fillStyle=ice?'#a2efffbc':'#b1a699df';
@@ -2190,8 +2397,8 @@ class Renderer {
     }
     c.globalAlpha=1;
     const active=this.battle.active;
-    if(!this.wheelOpen&&active?.team===0&&!this.isPlaying(now)&&this.battle.winner===null){
-      const p=this.screenMotion(active,now),text=this.battle.moved?'행동 선택':'내 차례',rect=placeLabel({x:p.x,y:Math.max(bounds.y,p.y-68*this.scale)},64,22,occupied,bounds);
+    if(this.width>960&&!this.wheelOpen&&active?.team===0&&!this.isPlaying(now)&&this.battle.winner===null){
+      const p=this.screenMotion(active,now),text=this.battle.moved?'행동 선택':'내 차례',rect=placeLabel({x:p.x,y:Math.max(bounds.y,p.y-84*this.scale)},64,22,occupied,bounds);
       if(rect){c.fillStyle='#e8f8a8';c.fillRect(rect.x,rect.y,64,22);c.fillStyle='#163523';c.font='bold 12px system-ui';c.fillText(text,rect.x+32,rect.y+15);}
     }
     this.drawAim(now);
@@ -2233,20 +2440,23 @@ class Renderer {
     return null;}
   // Knock-out: white flash, fall backwards and sink, then dissolve into motes of the unit's element colour.
   knockOut(e,p,progress){const c=this.ctx,d=sampleDownPose(progress,this.reduced),u=e.unit,side=[2,3,4].includes(u.facing)?1:-1,y=p.y+2+d.sink;
-    c.save();c.globalAlpha=Math.max(0,d.alpha);paintSprite(c,u,p.x,y,1.65,{state:'idle',frame:0,pose:{tilt:d.tilt*side,sx:d.sx,sy:d.sy}});
-    if(d.flash>0){c.globalCompositeOperation='lighter';c.globalAlpha=.8*d.flash;paintSprite(c,u,p.x,y,1.65,{state:'idle',frame:0,pose:{tilt:d.tilt*side,sx:d.sx,sy:d.sy}});c.globalCompositeOperation='source-over';}
+    c.save();c.globalAlpha=Math.max(0,d.alpha);paintSprite(c,u,p.x,y,1.94,{state:'idle',frame:0,pose:{tilt:d.tilt*side,sx:d.sx,sy:d.sy}});
+    if(d.flash>0){c.globalCompositeOperation='lighter';c.globalAlpha=.8*d.flash;paintSprite(c,u,p.x,y,1.94,{state:'idle',frame:0,pose:{tilt:d.tilt*side,sx:d.sx,sy:d.sy}});c.globalCompositeOperation='source-over';}
     if(d.dissolve>0){c.fillStyle=ELEMENTS[u.element]?.color||'#e8e2c4';for(let i=0;i<10;i++){const a=(i*137.5+(u.id||0)*31)%360*Math.PI/180,r=6+i%4*4;c.globalAlpha=Math.max(0,.9*(1-d.dissolve));c.fillRect(p.x+Math.cos(a)*r*(1+d.dissolve)-1.5,y-22+Math.sin(a)*r*.6-d.dissolve*(18+i%3*8),3,3);}}
     c.restore();}
-  hitFlash(u,fx,p,kx,ky,anim,now){const c=this.ctx,t=(now-fx.start)/220;c.save();if(!referenceSprite(u)&&[2,3,4].includes(u.facing)){c.translate((p.x+kx)*2,0);c.scale(-1,1);}c.globalCompositeOperation='lighter';c.globalAlpha=.65*(1-t);paintSprite(c,u,p.x+kx,p.y+2+ky,1.65,anim);c.restore();if(this.reduced||!(fx.amount>0))return;c.save();c.globalAlpha=1-t;c.strokeStyle=fx.hpAfter===0?'#ffd27a':'#fff4d6';c.lineWidth=2;c.lineCap='round';const r0=9+t*18,cy=p.y-20;c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4+.4;c.moveTo(p.x+Math.cos(a)*r0,cy+Math.sin(a)*r0);c.lineTo(p.x+Math.cos(a)*(r0+7),cy+Math.sin(a)*(r0+7));}c.stroke();c.restore();}
+  hitFlash(u,fx,p,kx,ky,anim,now){const c=this.ctx,t=(now-fx.start)/220;c.save();if(!referenceSprite(u)&&[2,3,4].includes(u.facing)){c.translate((p.x+kx)*2,0);c.scale(-1,1);}c.globalCompositeOperation='lighter';c.globalAlpha=.65*(1-t);paintSprite(c,u,p.x+kx,p.y+2+ky,1.94,anim);c.restore();if(this.reduced||!(fx.amount>0))return;c.save();c.globalAlpha=1-t;c.strokeStyle=fx.hpAfter===0?'#ffd27a':'#fff4d6';c.lineWidth=2;c.lineCap='round';const r0=9+t*18,cy=p.y-20;c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4+.4;c.moveTo(p.x+Math.cos(a)*r0,cy+Math.sin(a)*r0);c.lineTo(p.x+Math.cos(a)*(r0+7),cy+Math.sin(a)*(r0+7));}c.stroke();c.restore();}
   shake(now){if(this.reduced)return {x:0,y:0};let amp=0;for(const e of this.effects){if(e.type!=='damage'||!(e.amount>0)||now<e.start)continue;const t=(now-e.start)/240;if(t>=1)continue;const strength=e.hpAfter===0?5:e.amount>=5?3:0;amp=Math.max(amp,strength*(1-t));}if(!amp)return {x:0,y:0};return {x:Math.sin(now/17)*amp,y:Math.cos(now/23)*amp*.6};}
   // A unit on a mana stone hides the gem, so its owner colour is repeated as a small gem beside the head (pulsing while capture is pending).
   stoneBadges(units,now){const c=this.ctx;for(const u of units){if(u.isDecoy)continue;const s=this.battle.stones.find(s=>key(s)===key(u));if(!s)continue;const p=this.motion(u,now);if(p.moving)continue;const pending=s.owner!==u.team&&this.battle.active?.id===u.id&&u.team===0,col=pending&&Math.sin(now/260)>0?'#7dffb0':s.owner===0?'#7dffb0':s.owner===1?'#ff6a55':'#e4eef8',x=p.x-21,y=p.y-50;c.save();if(pending){c.font='bold 11px system-ui';c.textAlign='center';const w=62,ty=p.y-78;c.fillStyle='#0b1712e0';c.fillRect(p.x-w/2,ty-12,w,17);c.strokeStyle='#7dffb0';c.lineWidth=1;c.strokeRect(p.x-w/2+.5,ty-11.5,w-1,16);c.fillStyle='#b9ffd0';c.fillText('◆ 점령 예정',p.x,ty+1);}c.fillStyle='#0b1712cc';c.beginPath();c.arc(x,y,9,0,TAU);c.fill();c.shadowBlur=8;c.shadowColor=col;c.fillStyle=col;c.beginPath();c.moveTo(x,y-7);c.lineTo(x+5,y);c.lineTo(x,y+7);c.lineTo(x-5,y);c.closePath();c.fill();c.restore();}}
   activeHalo(u,now){
     if(u.id!==this.battle.activeId||u.team!==0||this.battle.winner!==null||this.isPlaying(now))return;
     const c=this.ctx,p=this.motion(u,now),pulse=this.reduced?0:Math.sin(now/260)*2;
-    c.save();c.strokeStyle='#edff9c';c.lineWidth=3/this.scale;c.shadowColor='#d9ff7d';c.shadowBlur=10;
+    const tint=u.master?'#ffd15a':ELEMENTS[u.element]?.color||'#abeaff';
+    c.save();c.strokeStyle=tint;c.lineWidth=2/this.scale;c.shadowColor=tint;
+    c.beginPath();c.ellipse(p.x,p.y+3,26,12,0,0,TAU);c.stroke();
+    c.strokeStyle='#fff6b6';c.shadowBlur=10;
     c.beginPath();c.ellipse(p.x,p.y+3,22+pulse,12+pulse*.5,0,0,TAU);c.stroke();c.shadowBlur=0;
-    c.fillStyle='#edff9c';c.beginPath();c.moveTo(p.x,p.y-57-pulse);c.lineTo(p.x-6,p.y-66-pulse);c.lineTo(p.x+6,p.y-66-pulse);c.closePath();c.fill();c.restore();
+    c.fillStyle=tint;c.beginPath();c.moveTo(p.x,p.y-68-pulse);c.lineTo(p.x-6,p.y-77-pulse);c.lineTo(p.x+6,p.y-77-pulse);c.closePath();c.fill();c.restore();
   }
   contactShadow(p){
     const c=this.ctx;c.save();c.translate(p.x,p.y+4);c.scale(1,.42);
@@ -2259,10 +2469,10 @@ class Renderer {
   }
   worldLight(now){
     const c=this.ctx,light=sampleWorldLight(this.battle.clockMinutes?.()??720,this.battle.stage.fixedBrightness);
-    c.save();c.fillStyle=light.color;c.fillRect(0,0,this.width,this.height);
+    c.save();c.globalAlpha=.42+.45*light.night;c.fillStyle=light.color;c.fillRect(0,0,this.width,this.height);
     if(!this.vignette||this.vignette.w!==this.width||this.vignette.h!==this.height){const radius=Math.hypot(this.width,this.height)*.6,g=c.createRadialGradient(this.width/2,this.height*.46,Math.min(this.width,this.height)*.25,this.width/2,this.height*.46,radius);g.addColorStop(0,'#0d1b2600');g.addColorStop(1,'#0d1b2640');this.vignette={w:this.width,h:this.height,g};}
     c.fillStyle=this.vignette.g;c.fillRect(0,0,this.width,this.height);
-    const low=this.ambience==='low'||(this.ambience!=='high'&&this.frameInterval>=30);
+    c.globalAlpha=1;const low=this.ambience==='low'||(this.ambience!=='high'&&this.frameInterval>=30);
     drawClimate(c,this.battle.stage,now,this.width,this.height,this.reduced||this.speed>=2,low?'low':'high');
     c.fillStyle=light.night>.5?'#e3ef9e':'#f1e4be';for(const mote of sampleAmbient(now,this.width,this.height,this.reduced||low,light.night)){c.globalAlpha=mote.alpha;c.fillRect(mote.x,mote.y,mote.size,mote.size);}c.restore();
   }
@@ -2286,14 +2496,14 @@ class Renderer {
       c.translate(anchor.x,anchor.y);c.scale(1+lens.zoom,1+lens.zoom);c.translate(-anchor.x,-anchor.y);
     }
     c.save();const shake=this.shake(now);c.translate(this.pan.x+shake.x,this.pan.y+shake.y);c.scale(this.scale,this.scale);c.imageSmoothingEnabled=false;
-    const tiles=this.drawTiles();this.heightContext=new Set();const near=[this.battle.active,this.hover,this.focus,this.battle.units.find(u=>u.id===this.selectedUnitId),this.battle.units.find(u=>u.id===this.aimId),this.previewOrigin&&this.battle.tiles.get(this.previewOrigin)].filter(Boolean);for(const t of near){if(!this.battle.visible(t))continue;for(const [dq,dr] of [[0,0],[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]])this.heightContext.add(`${t.q+dq},${t.r+dr}`);}this.drawTerrain(tiles);for(const t of tiles)this.tile(t,now);if(this.mode!=='summon')this.outline(this.highlight,this.mode==='dismiss'?'#ff7a64':'#9fdcff');if(!this.quietRange)this.outline(this.rangeArea,this.rangeKind==='magic'?'#d8b7ff':'#ffb07a');this.drawPreviewPath();
+    const tiles=this.drawTiles();this.heightContext=new Set();const near=[this.battle.active,this.hover,this.focus,this.battle.units.find(u=>u.id===this.selectedUnitId),this.battle.units.find(u=>u.id===this.aimId),this.previewOrigin&&this.battle.tiles.get(this.previewOrigin)].filter(Boolean);for(const t of near){if(!this.battle.visible(t))continue;for(const [dq,dr] of [[0,0],[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]])this.heightContext.add(`${t.q+dq},${t.r+dr}`);}this.drawTerrain(tiles);for(const t of tiles)this.tile(t,now);this.outline(this.highlight,this.commandColor());if(!this.quietRange)this.outline(this.rangeArea,this.rangeKind==='magic'?'#da8bff':'#ff8266');this.drawPreviewPath();
     for(const t of tiles){if(!this.battle.visible(t)){const p=this.point(t);this.hex(p.x,p.y);c.fillStyle='#10201ddb';c.fill();continue;}this.waterGleam(t,now);this.decoration(t);const s=this.battle.stones.find(s=>key(s)===key(t));if(s)this.stone(s,now);for(const pair of this.battle.stage.portals||[])if(pair.some(x=>key(x)===key(t))){const p=this.point(t);c.strokeStyle='#c2a4ee';c.lineWidth=2;c.beginPath();c.ellipse(p.x,p.y,20,11,0,0,TAU);c.stroke();}}
     const visibleUnits=this.battle.units.filter(u=>this.displayHp(u,now)>0&&this.battle.visibleUnit(u)&&this.battle.visible(this.motion(u,now).cell));
     visibleUnits.sort((a,b)=>this.motion(a,now).y-this.motion(b,now).y);for(const u of visibleUnits){this.activeHalo(u,now);this.unit(u,now);}this.stoneBadges(visibleUnits,now);
     if(this.landing&&this.previewPath.length>1&&this.battle.active&&!this.isPlaying(now)){
       const path=this.previewPath,end=this.point(path.at(-1));
       const ghost={...this.battle.active,facing:direction(path.at(-2),path.at(-1))};
-      c.save();c.globalAlpha=.55;paintSprite(c,ghost,end.x,end.y+2,1.65,{state:'idle',frame:0,reduced:true});c.restore();
+      c.save();c.globalAlpha=.55;paintSprite(c,ghost,end.x,end.y+2,1.94,{state:'idle',frame:0,reduced:true});c.restore();
       for(const u of visibleUnits)if(this.targets.has(key(u))){
         const p=this.point(u);c.save();c.strokeStyle='#ffaf66';c.lineWidth=3;
         c.beginPath();c.ellipse(p.x,p.y,22,11,0,0,TAU);c.stroke();c.restore();
@@ -2666,7 +2876,7 @@ function primaryMobileActions(items,previous=null) {
   return [items.some(item=>item.id==='undo')?'undo':'move',featured?.id,'wait'].filter(Boolean);
 }
 // Move the existing controls, rather than maintaining a second battle UI.
-function initMobileUI({onClose}) {
+function initMobileUI({onClose,onDeck}) {
   const find=selector=>document.querySelector(selector);
   const media=matchMedia('(max-width: 960px)');
   const landscape=matchMedia('(max-width: 960px) and (orientation: landscape)');
@@ -2704,7 +2914,7 @@ function initMobileUI({onClose}) {
   function open(kind,anchor){
     if(!media.matches)return;
     close();opener=document.activeElement;
-    if(kind==='unit'&&landscape.matches){details.open=!details.open;scroll.scrollTop=details.open?details.offsetTop-scroll.offsetTop:0;return;}
+
     const definitions={unit:['유닛 상세',['#unit-panel']],summons:['정령 선택',['.summon-panel']],info:['전황과 기록',['.left-panel','.journal']],menu:['게임 메뉴',['#mobile-menu']]};
     const [title,selectors]=definitions[kind];
     find('#mobile-sheet-title').textContent=title;
@@ -2716,6 +2926,7 @@ function initMobileUI({onClose}) {
       find('#summon-list').scrollTop=0;
     }
     sheet.showModal();
+    if(kind==='summons')onDeck?.();
   }
   sheet.addEventListener('close',()=>{if(sheet.open)return;restore();opener?.focus();onClose();});
   sheet.addEventListener('cancel',event=>{event.preventDefault();close();});
@@ -2780,7 +2991,7 @@ progress.exp=progress.cleared.length*100;
 let masterId=MASTERS.some(m=>m.id===preferences.masterId)?preferences.masterId:'adol',battle,mode='move',selectedSummon='fa-rancell',selectedSpell='flame',selectedId=null,elementFilter='all',aiTimer=null,speed=presentationRate(preferences.animationSpeed),aiBusy=false,toastTimer,resultShown=false,selectedStage=0,workshopId='fighter';
 const dialog=$('#main-dialog'),content=$('#dialog-content');
 let returnToWheel=false;
-const mobileUI=initMobileUI({onClose(){flushResult();scheduleAI();if(returnToWheel){returnToWheel=false;cancelCommand();showWheel(battle?.active);}}});
+const mobileUI=initMobileUI({onDeck:()=>previewSpirit(deckSelection),onClose(){flushResult();scheduleAI();if(returnToWheel){returnToWheel=false;cancelCommand();showWheel(battle?.active);}}});
 initFullscreen();
 const haptics=new GameHaptics({enabled:preferences.haptics!==false});
 let audioStatus=preferences.soundEnabled===true?'소리 켜짐 · 화면을 터치하면 재생합니다.':'소리 꺼짐';
@@ -2875,6 +3086,7 @@ $('#all-heights').onchange=e=>{renderer.showAllHeights=e.target.checked;preferen
 function rangeInspection(){return $('#range-view').value!=='auto'||$('#range-subject').value==='selected';}
 function renderBattleInfo(){
   const minutes=battle.clockMinutes(),periodName=({morning:'아침',day:'낮',evening:'저녁',night:'밤'})[battle.period()],brightness=({0:'어두움',0.5:'흐림',1:'밝음'})[battle.brightness()],time=`${String(Math.floor(minutes/60)%24).padStart(2,'0')}:${String(minutes%60).padStart(2,'0')}`;
+  $('#bc-stage').textContent=stageLabel();$('#bc-clock').textContent=(battle.period()==='night'?'☾ ':'☼ ')+time;
   $('#clock-label').innerHTML=`<span class="clock-time">${time} · ${periodName}</span><span class="clock-light">${esc(brightness)}${battle.stage.fixedBrightness!==undefined?'(고정)':''}</span>`;$('#present-time').innerHTML=`<strong>${time} · ${periodName}</strong><span>맵 ${brightness}${battle.stage.fixedBrightness!==undefined?' · 고정 명암':''}</span>`;
   $('#economy-countdown').textContent=`다음 정산 ${60-((minutes%60)+60)%60}분 · 게임 시간 60분마다`;
   const panels=[0,1].map(team=>{const master=battle.units.find(u=>u.master&&u.team===team),cap=battle.maxMana(team),values=[['current','현재 MP',battle.mana[team],`${battle.mana[team]} / ${cap}`],['income','정산 수입',battle.income(team),`+${battle.income(team)}`],['upkeep','정령 유지비',battle.upkeep(team),`−${battle.upkeep(team)}`]];return `<section class="mp-team ${team?'opponent':'player'}" aria-label="${team?'적군':'아군'} MP"><strong>${team?'적군':'아군'} · ${esc(master?.name)}</strong>${values.map(([id,label,value,text])=>`<div class="mp-line ${id}"><span>${label}</span><b>${text}</b><div class="mp-track" role="meter" aria-label="${team?'적군':'아군'} ${label}" aria-valuenow="${value}" aria-valuemin="0" aria-valuemax="${Math.max(cap,value)}"><i style="width:${Math.min(100,value/cap*100)}%"></i></div></div>`).join('')}<small>순변화 ${battle.income(team)-battle.upkeep(team)>=0?'+':''}${battle.income(team)-battle.upkeep(team)} MP</small></section>`;}).join('');
@@ -2932,6 +3144,8 @@ function highlights(){syncDanger();queueMicrotask(renderRangeChips);
 
 function update(){const events=battle.events.splice(0);battle.expedition=expeditionStats(battle.expedition,events,battle.units);if(events.some(e=>e.type==='attack'&&battle.units.some(u=>u.id===e.id&&u.team===0)))battle.lessonAttack=true;if(events.some(e=>e.type==='damage'&&eventVisible(battle,e))){combatHits=[];$('#combat-report').hidden=true;}renderer.consume(events);const u=battle.active,ownMaster=battle.living.find(x=>x.team===0&&x.master),enemyMaster=battle.units.find(x=>x.team===1&&x.master),income=battle.income(0),upkeep=battle.upkeep(0);
   $('#mobile-resources').innerHTML=`<strong>소환 MP ${battle.mana[0]} / ${battle.maxMana(0)}</strong><span>수입 +${income} · 유지 −${upkeep}</span><span>마석 ${battle.owned(0)} / ${battle.stones.length}</span>`;
+
+  $('#bc-mana').innerHTML=`<strong>◆ ${battle.mana[0]}</strong><small>MP　+${battle.income(0)}</small>`;
   $('#stage-title').textContent=battle.stage.name;$('#mobile-stage').textContent=`${String(battle.stage.id).padStart(2,'0')} · ${battle.stage.name}`;$('#stage-label').textContent=`${battle.stage.custom?'사용자 전장':`원정 ${String(battle.stage.id||1).padStart(2,'0')}`}`;$('.objective .tiny').textContent=`${String(battle.stage.id||1).padStart(2,'0')} / 30`;$('#enemy-hp').textContent=`적 소환사 ${battle.living.filter(x=>x.team===1&&x.master).length}명 · ${enemyMaster&&battle.visibleUnit(enemyMaster)?`HP ${enemyMaster.hp} / ${enemyMaster.maxHp}`:'시야 밖'}`;$('#stone-dots').innerHTML=battle.stones.map(s=>`<i class="${s.owner===0?'ours':s.owner===1?'theirs':''}" title="${s.owner===0?'아군':s.owner===1?'적군':'중립'} 마석"></i>`).join('');
   $('#mana-number').textContent=battle.mana[0];$('#mana-cap').textContent=`/ ${battle.maxMana(0)}`;$('#mana-meter').style.width=`${battle.mana[0]/battle.maxMana(0)*100}%`;$('#income-number').textContent=`+${income}`;$('#upkeep-number').textContent=`−${upkeep}`;$('#summon-count').textContent=`정령 ${battle.living.filter(x=>x.team===0&&!x.master).length} / 6`;$('#net-income').textContent=`순수입 ${income-upkeep>=0?'+':''}${income-upkeep}`;$('#clock-label').textContent=`${String(Math.floor(battle.clockMinutes()/60)%24).padStart(2,'0')}:${String(battle.clockMinutes()%60).padStart(2,'0')} · ${({morning:'아침',day:'낮',evening:'저녁',night:'밤'})[battle.period()]}`;$('#turn-team').textContent=battle.winner!==null?'전투 종료':u?.team===0?'나의 턴':'상대의 턴';$('#field-status').textContent=battle.winner!==null?(battle.winner===0?'승리 · 상대 소환사 격파':'패배 · 다시 도전하세요'):`${u?.team===0?'아군':'적군'} · ${u&&battle.visibleUnit(u)?u.name:'시야 밖 유닛'} ${u?.team===0?'행동 선택':'생각 중'}`;
   renderOrder();
@@ -2950,15 +3164,27 @@ function renderCombatReport(events){
   $('#combat-report-rows').innerHTML=hits.map(e=>`<div class="combat-row ${e.team===0?'friendly':'enemy'}"><span><strong>${esc(e.name)}</strong><small>${e.team===0?'아군':'적군'} · ${esc(e.kind||'피해')}${e.hpAfter===0?' · 전투 불능':''}</small></span><b>${e.amount?`−${e.amount}`:'피해 없음'}</b><span class="combat-hp">HP ${e.hpBefore} → <strong>${e.hpAfter}</strong><small>/ ${e.maxHp}</small></span></div>`).join('');
   combatHoldUntil=Math.max(combatHoldUntil,performance.now()+900/speed);
 }
-function renderUnit(){let unit=battle.units.find(x=>x.id===selectedId&&x.hp>0&&battle.visibleUnit(x))||battle.active||battle.units[0];if(!battle.visibleUnit(unit)){unit=battle.living.find(u=>u.team===0)||battle.units[0];}const el=ELEMENTS[unit.element],shownHp=renderer.displayHp(unit);$('#mobile-unit-summary').innerHTML=`<img src="${portrait(unit)}" alt=""><span><strong>${esc(unit.name)}</strong><small>${unit.team===0?'아군':'적군'} · ${unit.id===battle.activeId?'행동 중':'선택 유닛'}</small></span><b>HP ${shownHp}/${unit.maxHp}</b><span class="summary-detail">상세 ›</span>`;$('#unit-panel').innerHTML=`<div class="unit-header"><img class="unit-portrait" src="${portrait(unit)}" alt="${esc(unit.name)}"><div class="unit-meta"><span class="eyebrow">${unit.team===0?'아군':'적군'} ${unit.master?'소환사':'정령'}</span><h2>${esc(unit.name)}</h2><small style="color:${el.color}">${el.glyph} ${el.name} · Lv.${unit.level} · ${unit.id===battle.activeId?'현재 행동 중':'대기 중'}</small></div></div><div class="unit-hp"><span>생명력</span><b>${shownHp} / ${unit.maxHp}</b></div><div class="meter"><i style="width:${shownHp/unit.maxHp*100}%"></i></div>${unit.team===0?`<div class="unit-mp"><span>아군 공용 MP</span><b>${battle.mana[0]} / ${battle.maxMana(0)}</b></div><div class="meter mp-meter mp-blue"><i style="width:${battle.mana[0]/battle.maxMana(0)*100}%"></i></div>`:''}<div class="unit-stats">${[['공격',battle.stat(unit,'attack')],['방어',battle.stat(unit,'defense')],['마공',battle.stat(unit,'magicAttack')],['마방',battle.stat(unit,'magicDefense')],['속도',unit.speed],['이동',unit.move],['사거리',unit.range],['높이',battle.tiles.get(key(unit)).elevation]].map(([label,value])=>`<div><span>${label}</span><strong>${value}</strong></div>`).join('')}</div><div class="unit-trait">${unit.master?'♛ '+battle.availableSpells(unit).map(s=>esc(s.name)).join(' · '):esc(unit.subtitle)}<br>${Object.keys(unit.statuses).map(id=>`${STATUS_NAMES[id]||id} ${unit.statuses[id].expiresAt!==undefined?Math.max(0,unit.statuses[id].expiresAt-battle.time)+'분':unit.statuses[id].remaining+'턴'}`).join(' · ')||esc(unit.gait)}${!unit.master?`<br>SAT ${unit.sat||0} · ${unit.level===3?'최대 레벨':`다음 ${unit.level===1?100:250}`} · ${unit.dayNight===1?'낮형':unit.dayNight===2?'밤형':'일반형'}`:''}</div>${unit.id===battle.activeId&&unit.team===0&&battle.winner===null?`<div class="facing-controls" aria-label="행동 후 바라볼 방향">${['→','↘','↙','←','↖','↗'].map((arrow,i)=>`<button data-facing="${i}" aria-label="바라볼 방향 ${arrow}" aria-pressed="${unit.facing===i}">${arrow}</button>`).join('')}</div>`:''}`;renderStandingPlace(battle.tiles.get(key(unit)),unit);$('#unit-panel').insertAdjacentHTML('beforeend',unitStory(unit));$('#unit-panel').querySelectorAll('[data-facing]').forEach(btn=>btn.onclick=()=>{if(renderer.isPlaying())return;battle.setFacing(Number(btn.dataset.facing));renderUnit();save();});}
-function renderSummons(){const mp=battle.mana[0],rank=s=>!battle.unlocked.includes(s.id)?2:mp<s.cost?1:0,list=SUMMONS.filter(s=>elementFilter==='all'||s.element===elementFilter).sort((a,b)=>rank(a)-rank(b)||a.cost-b.cost);$('#summon-list').innerHTML=list.map(base=>{const s=displayDef(base),available=battle.active?.team===0&&battle.winner===null&&battle.canSummon(s.id);return `<button class="summon-card ${mode==='summon'&&selectedSummon===s.id?'active':''} ${!available?'unaffordable':''} ${battle.unlocked.includes(s.id)?'':'locked'}" data-summon="${s.id}" title="${esc(s.subtitle)} · HP ${s.hp} / 공격 ${s.attack} / 방어 ${s.defense} / 이동 ${s.move} / 사거리 ${s.range} / 유지비 ${s.upkeep}"><img src="${portrait(s)}" alt=""><span class="summon-name"><strong>${esc(s.name)}</strong><small><span style="color:${ELEMENTS[s.element].color}">${ELEMENTS[s.element].glyph} ${ELEMENTS[s.element].name}</span> · 유지 ${s.upkeep} · ${battle.unlocked.includes(s.id)?'ⅠⅡⅢ'[s.tier-1]:'잠김'}</small>${battle.unlocked.includes(s.id)?matchBadge(s.element):`<small class="lock-note">🔒 ${esc(unlockText(s.id))}</small>`}<small class="summon-combat">공격 ${s.attack} · 거리 ${s.range}${s.spells.length?` · 마법 ${SPELLS[s.spells[0]]?.range||'자신'}`:''}</small></span><span class="cost ${!battle.unlocked.includes(s.id)?'locked':mp<s.cost?'short':'ok'}"><b>${battle.unlocked.includes(s.id)?'':'🔒 '}◆${s.cost}</b>${battle.unlocked.includes(s.id)&&mp<s.cost?`<small>${s.cost-mp} 부족</small>`:''}</span></button>`;}).join('');$('#summon-list').insertAdjacentHTML('afterbegin',`<div class="summon-mp"><span><i class="mp-gem">◆</i> 보유 MP <b>${mp}</b><small>/${battle.maxMana(0)}</small></span><span>수입 +${battle.income(0)} · 유지 −${battle.upkeep(0)}</span><span class="mp-bar"><span style="width:${Math.round(100*mp/Math.max(1,battle.maxMana(0)))}%"></span></span></div>`);$('#summon-list').querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
-    if(mobileUI.isOpen&&btn.classList.contains('unaffordable')){
-      const reason=btn.classList.contains('locked')?'잠긴 정령':btn.querySelector('.cost small')?.textContent||'소환 불가';
-      $('#mobile-sheet-title').firstChild.textContent=reason+' ';
-      return;
-    }
+function renderUnit(){let unit=battle.units.find(x=>x.id===selectedId&&x.hp>0&&battle.visibleUnit(x))||battle.active||battle.units[0];if(!battle.visibleUnit(unit)){unit=battle.living.find(u=>u.team===0)||battle.units[0];}const el=ELEMENTS[unit.element],shownHp=renderer.displayHp(unit);$('#mobile-unit-summary').innerHTML=`<img src="${portrait(unit)}" alt=""><span><strong>${esc(unit.name)} <em>${unit.team?'적군':'Lv. '+unit.level}</em></strong><small>HP <i style="--hp:${100*shownHp/unit.maxHp}%"></i> ${shownHp} / ${unit.maxHp}</small></span>`;$('#unit-panel').innerHTML=`<div class="unit-header"><img class="unit-portrait" src="${portrait(unit)}" alt="${esc(unit.name)}"><div class="unit-meta"><span class="eyebrow">${unit.team===0?'아군':'적군'} ${unit.master?'소환사':'정령'}</span><h2>${esc(unit.name)}</h2><small style="color:${el.color}">${el.glyph} ${el.name} · Lv.${unit.level} · ${unit.id===battle.activeId?'현재 행동 중':'대기 중'}</small></div></div><div class="unit-hp"><span>생명력</span><b>${shownHp} / ${unit.maxHp}</b></div><div class="meter"><i style="width:${shownHp/unit.maxHp*100}%"></i></div>${unit.team===0?`<div class="unit-mp"><span>아군 공용 MP</span><b>${battle.mana[0]} / ${battle.maxMana(0)}</b></div><div class="meter mp-meter mp-blue"><i style="width:${battle.mana[0]/battle.maxMana(0)*100}%"></i></div>`:''}<div class="unit-stats">${[['공격',battle.stat(unit,'attack')],['방어',battle.stat(unit,'defense')],['마공',battle.stat(unit,'magicAttack')],['마방',battle.stat(unit,'magicDefense')],['속도',unit.speed],['이동',unit.move],['사거리',unit.range],['높이',battle.tiles.get(key(unit)).elevation]].map(([label,value])=>`<div><span>${label}</span><strong>${value}</strong></div>`).join('')}</div><div class="unit-trait">${unit.master?'♛ '+battle.availableSpells(unit).map(s=>esc(s.name)).join(' · '):esc(unit.subtitle)}<br>${Object.keys(unit.statuses).map(id=>`${STATUS_NAMES[id]||id} ${unit.statuses[id].expiresAt!==undefined?Math.max(0,unit.statuses[id].expiresAt-battle.time)+'분':unit.statuses[id].remaining+'턴'}`).join(' · ')||esc(unit.gait)}${!unit.master?`<br>SAT ${unit.sat||0} · ${unit.level===3?'최대 레벨':`다음 ${unit.level===1?100:250}`} · ${unit.dayNight===1?'낮형':unit.dayNight===2?'밤형':'일반형'}`:''}</div>${unit.id===battle.activeId&&unit.team===0&&battle.winner===null?`<div class="facing-controls" aria-label="행동 후 바라볼 방향">${['→','↘','↙','←','↖','↗'].map((arrow,i)=>`<button data-facing="${i}" aria-label="바라볼 방향 ${arrow}" aria-pressed="${unit.facing===i}">${arrow}</button>`).join('')}</div>`:''}`;renderStandingPlace(battle.tiles.get(key(unit)),unit);$('#unit-panel').insertAdjacentHTML('beforeend',unitStory(unit));$('#unit-panel').querySelectorAll('[data-facing]').forEach(btn=>btn.onclick=()=>{if(renderer.isPlaying())return;battle.setFacing(Number(btn.dataset.facing));renderUnit();save();});}
+let deckSelection;
+function previewSpirit(id){
+  const list=$('#summon-list'),cards=[...list.querySelectorAll('[data-summon]')];
+  const card=cards.find(c=>c.dataset.summon===id)||cards[0];
+  if(!card)return;
+  deckSelection=card.dataset.summon;
+  for(const item of cards)item.setAttribute('aria-pressed',String(item===card));
+  const s=displayDef(SUMMONS.find(s=>s.id===deckSelection)),blocked=card.classList.contains('unaffordable');
+  const reason=card.classList.contains('locked')?unlockText(s.id):battle.mana[0]<s.cost?(s.cost-battle.mana[0])+' MP 부족':battle.active?.master&&battle.active.team===0?'현재 소환 불가':'아군 소환사 차례에 가능';
+  $('#bc-stats').innerHTML=`<strong>${esc(s.name)} · 유지 ${s.upkeep} MP</strong><small>${blocked?esc(reason):'공격 '+s.attack+'　이동 '+s.move+'　사거리 '+s.range}</small>`;
+  $('#bc-place').disabled=blocked;
+  $('#bc-place').onclick=()=>chooseSummon(s.id);
+  if($('#mobile-sheet').open)card.scrollIntoView({inline:'nearest',block:'nearest'});
+}
+function renderSummons(){const mp=battle.mana[0],rank=s=>!battle.unlocked.includes(s.id)?2:mp<s.cost?1:0,list=SUMMONS.filter(s=>elementFilter==='all'||s.element===elementFilter).sort((a,b)=>rank(a)-rank(b)||a.cost-b.cost);$('#summon-list').innerHTML=list.map(base=>{const s=displayDef(base),available=battle.active?.team===0&&battle.winner===null&&battle.canSummon(s.id);return `<button class="summon-card ${mode==='summon'&&selectedSummon===s.id?'active':''} ${!available?'unaffordable':''} ${battle.unlocked.includes(s.id)?'':'locked'}" data-summon="${s.id}" data-affinity="${s.element}" data-glyph="${ELEMENTS[s.element].glyph}" title="${esc(s.subtitle)} · HP ${s.hp} / 공격 ${s.attack} / 방어 ${s.defense} / 이동 ${s.move} / 사거리 ${s.range} / 유지비 ${s.upkeep}"><img src="${portrait(s)}" alt=""><span class="summon-name"><strong>${esc(s.name)}</strong><small><span style="color:${ELEMENTS[s.element].color}">${ELEMENTS[s.element].glyph} ${ELEMENTS[s.element].name}</span> · 유지 ${s.upkeep} · ${battle.unlocked.includes(s.id)?'ⅠⅡⅢ'[s.tier-1]:'잠김'}</small>${battle.unlocked.includes(s.id)?matchBadge(s.element):`<small class="lock-note">🔒 ${esc(unlockText(s.id))}</small>`}<small class="summon-combat">공격 ${s.attack} · 거리 ${s.range}${s.spells.length?` · 마법 ${SPELLS[s.spells[0]]?.range||'자신'}`:''}</small></span><span class="cost ${!battle.unlocked.includes(s.id)?'locked':mp<s.cost?'short':'ok'}"><b>${battle.unlocked.includes(s.id)?'':'🔒 '}◆${s.cost}</b>${battle.unlocked.includes(s.id)&&mp<s.cost?`<small>${s.cost-mp} 부족</small>`:''}</span></button>`;}).join('');$('#summon-list').insertAdjacentHTML('afterbegin',`<div class="summon-mp"><span><i class="mp-gem">◆</i> 보유 MP <b>${mp}</b><small>/${battle.maxMana(0)}</small></span><span>수입 +${battle.income(0)} · 유지 −${battle.upkeep(0)}</span><span class="mp-bar"><span style="width:${Math.round(100*mp/Math.max(1,battle.maxMana(0)))}%"></span></span></div>`);$('#summon-list').querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
+    if(mobileUI.isOpen){haptics.pulse(8);previewSpirit(btn.dataset.summon);return;}
     chooseSummon(btn.dataset.summon);
-  });}
+  });
+  if($('#mobile-sheet').open&&$('#mobile-sheet').dataset.kind==='summons')previewSpirit(deckSelection);
+}
 const actions=[['move','이동','⌖','M'],['attack','공격','⚔','A'],['summon','소환','◇','S'],['spell','마법','✦','D'],['heal','치유','✚','H'],['wait','대기','◷','SPACE']];
 function currentActions(){return actions.map(a=>a[0]==='move'&&battle.canUndoMove()?['undo','이동 취소','↶','Z']:a);}
 // Whose turn: a banner + short pulse when one of my units starts acting, and a page-level state for the border glow.
@@ -3035,7 +3261,12 @@ function showWheel(u){releaseHold();
 // Cancel choosing a command without consuming a turn or undoing an existing move.
 const commandCancel=document.createElement('button');commandCancel.id='command-cancel';commandCancel.textContent='↶ 명령 취소';commandCancel.hidden=true;
 $('.battlefield').append(commandCancel);
-commandCancel.onclick=()=>{cancelCommand();showWheel(battle?.active);};
+commandCancel.onclick=()=>{
+  const back=mode==='summon'&&selectedSummon&&mobileUI.active;
+  cancelCommand();
+  if(back){returnToWheel=true;setMode('summon');}
+  else showWheel(battle?.active);
+};
 new MutationObserver(()=>{const show=mobileUI.active&&battle?.active?.team===0&&battle.winner===null&&!renderer.isPlaying()&&!$('#smart-wheel')&&(mode!=='move'||!$('#target-preview').hidden||!!$('#facing-picker')||!!$('#spell-picker'));if(commandCancel.hidden===!!show)commandCancel.hidden=!show;}).observe($('.app'),{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
 window.addEventListener('resize',hideWheel);
 
@@ -3318,7 +3549,7 @@ function showFacingPicker(){hideFacingPicker();const u=battle.active;if(!u||u.te
 function renderRangeChips(){for(const id of ['range-subject','range-view','range-spell']){const sel=$('#'+id);if(!sel)continue;let box=sel.nextElementSibling;if(!box?.classList.contains('chips')){box=document.createElement('div');box.className='chips';sel.after(box);}box.innerHTML=[...sel.options].map(o=>`<button type="button" data-v="${esc(o.value)}" aria-pressed="${o.value===sel.value}">${esc(o.text)}</button>`).join('');box.querySelectorAll('button').forEach(b=>b.onclick=()=>{sel.value=b.dataset.v;sel.dispatchEvent(new Event('change'));renderRangeChips();});}}
 // A1: the action being considered decides where the active unit lands in the turn order (engine.actionDelay, nothing assumed).
 function plannedAction(){const u=battle?.active;if(!u||u.team!==0||battle.winner!==null||renderer.isPlaying())return null;if(aimedAttack!==null||mode==='attack')return {action:'attack',label:'공격'};if(mode==='summon')return {action:'summon',label:'소환'};if(mode==='spell')return {action:'spell',spell:SPELLS[selectedSpell],label:'마법'};if(mode==='heal')return {action:'spell',spell:battle.availableSpells().find(s=>s.kind==='heal'),label:'치유'};return {action:'wait',label:'대기'};}
-function renderOrder(){if(!battle)return;const plan=plannedAction(),entries=battle.order(8,plan).filter(entry=>battle.visibleUnit(entry.unit)),now=entries.findIndex(e=>e.id===battle.activeId);$('#order-list').innerHTML=entries.map((entry,i)=>{const current=entry.id===battle.activeId&&i===now,ghost=!!entry.planned;return `<button class="order-card ${current?'current':''} ${entry.unit.team===1?'enemy':''} ${ghost&&plan?'planned':''}" data-unit="${entry.id}" aria-label="${esc(entry.unit.name)} ${entry.unit.team===0?'아군':'적군'} 행동 시간 ${entry.time}${ghost&&plan?` · ${plan.label} 후 다음 차례`:''}"><span class="order-number">${i+1}</span><img src="${portrait(entry.unit)}" alt=""><span><strong>${esc(entry.unit.name)}</strong><small>${current?'현재':ghost&&plan?`${plan.label} 후 ${entry.time-battle.time}분`:`+${entry.time-battle.time}`}</small></span></button>`;}).join('');const list=$('#order-list'),ghost=list.querySelector('.planned');list.classList.remove('plan-tight');if(ghost&&mobileUI.active)revealPlanned(list,ghost,list.dataset.plan!==ghost.textContent);list.dataset.plan=ghost?.textContent||'';}
+function renderOrder(){if(!battle)return;const plan=plannedAction(),entries=battle.order(8,plan).filter(entry=>battle.visibleUnit(entry.unit)),now=entries.findIndex(e=>e.id===battle.activeId);$('#order-list').innerHTML=entries.map((entry,i)=>{const current=entry.id===battle.activeId&&i===now,ghost=!!entry.planned;return `<button class="order-card ${current?'current':''} ${entry.unit.team===1?'enemy':''} ${ghost&&plan?'planned':''}" data-unit="${entry.id}" aria-label="${esc(entry.unit.name)} ${entry.unit.team===0?'아군':'적군'} 행동 시간 ${entry.time}${ghost&&plan?` · ${plan.label} 후 다음 차례`:''}"><span class="order-number">${i+1}</span><img src="${portrait(entry.unit)}" alt=""><span><strong>${esc(entry.unit.name)}</strong><small>${current?'현재':ghost&&plan&&!mobileUI.active?`${plan.label} 후 ${entry.time-battle.time}분`:`+${entry.time-battle.time}`}</small></span></button>`;}).join('');const list=$('#order-list'),ghost=list.querySelector('.planned');list.classList.remove('plan-tight');if(ghost&&mobileUI.active)revealPlanned(list,ghost,list.dataset.plan!==ghost.textContent);list.dataset.plan=ghost?.textContent||'';}
 // The current card is sticky on narrow screens: keep the planned card beside it, never behind it.
 // When the strip cannot hold both, the current card stops sticking so the planned time stays readable.
 addEventListener('resize',()=>requestAnimationFrame(()=>{const list=$('#order-list'),ghost=list?.querySelector('.planned');if(ghost&&mobileUI.active)revealPlanned(list,ghost,false);else list?.classList.remove('plan-tight');}));
