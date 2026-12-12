@@ -575,17 +575,57 @@ body:has(#mobile-resources details[open]) .fps-meter{visibility:hidden}
 .forecast-empty{word-break:keep-all}
 /* Character-touch commands: overlay only, never resize the battlefield. */
 .radial-overlay{position:absolute;inset:0;z-index:30;touch-action:manipulation}
-.radial-menu{position:absolute;transform:translate(-50%,-50%);border:1px solid #9fb58190;border-radius:50%;background:radial-gradient(circle,#12271d44 24%,#13271ee8 70%);box-shadow:0 5px 24px #0006}
-.radial-menu>button{position:absolute;left:50%;top:50%;width:56px;height:56px;min-width:44px;min-height:44px;transform:translate(calc(-50% + var(--rx,0px)),calc(-50% + var(--ry,0px)));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px;border-radius:50%;border:1px solid #abc28d;background:#294333;color:#eef5d5;font-size:21px;box-shadow:0 2px 8px #0006}
+.radial-menu{position:absolute;transform:translate(-50%,-50%);background:radial-gradient(circle closest-side,transparent 44%,#0a201947 56%,#0d231bb8 72%,#d7c481aa 73%,#14281c55 74%,transparent 94%)}
+.radial-menu>button{position:absolute;left:50%;top:50%;width:56px;height:56px;min-width:44px;min-height:44px;transform:translate(calc(-50% + var(--rx,0px)),calc(-50% + var(--ry,0px)));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px;border-radius:50%;border:1px solid #abc28d;background:linear-gradient(#375748,#162e26);color:#fff9df;font-size:21px;box-shadow:0 2px 8px #0006}
 .radial-menu>button:active{transform:translate(calc(-50% + var(--rx,0px)),calc(-50% + var(--ry,0px)));background:#63754b}
 .radial-menu>button[aria-disabled="true"]{color:#b6c0b0;background:#26352d;border-color:#66765d}
-.radial-menu small{font-size:11px;line-height:1.15;white-space:nowrap}
-.radial-menu>button.wheel-cancel{width:58px;height:58px;background:#16291fdd;color:#dce6d2;border-color:#849479;font-size:18px}
+.radial-menu small{font-size:12px;font-weight:650;line-height:1.15;white-space:nowrap}
+.radial-menu>button.wheel-cancel{background:#372f29;color:#fff1da;border-color:#cbab83;font-size:20px}
 .wheel-message{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:240px;max-width:calc(100vw - 20px);margin:0;padding:8px;border-radius:8px;border:1px solid #a89968;background:#302e20;color:#ffe5b7;font-size:12px;line-height:1.4;pointer-events:none}
 #command-cancel{position:absolute;bottom:12px;left:12px;z-index:15;min-height:44px;padding:8px 14px;background:#182c23f5;border-color:#a3b78a;color:#edf2d6;box-shadow:0 3px 12px #0006}
 #command-cancel[hidden],.wheel-message[hidden]{display:none}
 @media(max-width:960px){.mobile-dock #mobile-action-slot{display:none!important}.mobile-dock #action-feedback{display:none}.mobile-dock:has(.has-preview) #action-hint{display:none}}
 @media(prefers-reduced-motion:reduce){.radial-menu>button{transition:none}}
+.radial-menu>button[data-wheel=summon]:not([aria-disabled]){background:linear-gradient(#365964,#17343e);border-color:#9ddfee;color:#dffaff}
+.radial-menu>button:active:not([aria-disabled]){filter:brightness(1.35)}
+.radial-menu>button:focus:not(:focus-visible){outline:none}
+/* Keep the map visible. Only the roster scrolls. */
+#mobile-sheet[data-kind=summons]{
+  position:fixed;inset:0;margin:auto auto max(10px,env(safe-area-inset-bottom));
+  width:min(392px,calc(100vw - 20px));height:min(340px,43dvh);max-height:none;
+  overflow:hidden;background:#142b24f7;border:1px solid #a6b58a;border-radius:18px;
+  box-shadow:0 6px 20px #06160f66;
+}
+#mobile-sheet[data-kind=summons]::backdrop{background:#08171018;backdrop-filter:none;-webkit-backdrop-filter:none}
+#mobile-sheet[data-kind=summons][data-edge=top]{margin:max(10px,env(safe-area-inset-top)) auto auto}
+@media(orientation:landscape){
+  #mobile-sheet[data-kind=summons][data-side]{width:min(358px,44vw);height:min(352px,85dvh);margin:auto max(10px,env(safe-area-inset-right)) auto auto}
+  #mobile-sheet[data-kind=summons][data-side=left]{margin:auto auto auto max(10px,env(safe-area-inset-left))}
+}
+#mobile-sheet[data-kind=summons] .sheet-header{height:50px;padding:2px 6px 2px 16px;background:#203d32}
+#mobile-sheet[data-kind=summons] h2{font-size:15px;color:#fff3cb}
+#mobile-sheet[data-kind=summons] h2 span{margin-left:10px;font-size:14px;color:#aee3ff}
+#mobile-sheet[data-kind=summons] #mobile-sheet-close{width:44px;height:44px;flex:none;background:transparent;border:none}
+#mobile-sheet[data-kind=summons] #mobile-sheet-body{display:block;height:calc(100% - 50px);padding:0 10px 10px}
+#mobile-sheet-body .summon-panel{display:flex;height:100%;overflow:hidden}
+#mobile-sheet-body :is(.summon-panel .section-heading,.summon-note,.summon-mp){display:none}
+#mobile-sheet-body #element-tabs{position:static;flex:none;background:none;margin:0;gap:8px;padding:6px 0}
+#mobile-sheet-body #element-tabs button{font-size:13px;padding:0;border-radius:10px;color:#dbe6ce;background:#253e34}
+#mobile-sheet-body #element-tabs button.active{color:#172e26;background:#e4d49f}
+#mobile-sheet-body #summon-list{display:flex;flex-direction:column;min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 2px 4px;scrollbar-width:thin}
+#mobile-sheet-body #summon-list .summon-card{padding:6px 8px;min-height:62px;border-radius:11px;background:#263f34;border-color:#526e56}
+#mobile-sheet-body #summon-list .summon-card:active{background:#466349}
+#mobile-sheet-body #summon-list .summon-card.unaffordable{opacity:.78;background:#182b25}
+#mobile-sheet-body #summon-list .cost{position:static;flex-direction:column;gap:1px}
+#mobile-sheet-body #summon-list .summon-name small{font-size:12px;line-height:1.3;margin:2px 0 0;white-space:normal}
+#mobile-sheet-body #summon-list .summon-name strong{font-size:14px;font-weight:650;color:#fff6da}
+#mobile-sheet-body #summon-list .locked .summon-combat{display:none!important}
+
+.radial-menu svg{display:block;width:21px;height:21px}
+.radial-menu [data-wheel=undo] small{font-size:11px;letter-spacing:-.6px}
+.radial-menu [data-wheel=undo]{border-radius:20px}
+#mobile-sheet[data-kind=summons] #mobile-sheet-title{display:flex;align-items:center;min-width:0}
+#mobile-sheet[data-kind=summons] #mobile-sheet-title span{flex:none}
 </style></head>
 <body>
 <div class="app">
@@ -1651,7 +1691,7 @@ class Renderer {
     }
     c.globalAlpha=1;
     const active=this.battle.active;
-    if(active?.team===0&&!this.isPlaying(now)&&this.battle.winner===null){
+    if(!this.wheelOpen&&active?.team===0&&!this.isPlaying(now)&&this.battle.winner===null){
       const p=this.screenMotion(active,now),text=this.battle.moved?'행동 선택':'내 차례',rect=placeLabel({x:p.x,y:Math.max(bounds.y,p.y-68*this.scale)},64,22,occupied,bounds);
       if(rect){c.fillStyle='#e8f8a8';c.fillRect(rect.x,rect.y,64,22);c.fillStyle='#163523';c.font='bold 12px system-ui';c.fillText(text,rect.x+32,rect.y+15);}
     }
@@ -1902,10 +1942,26 @@ class GameHaptics {
 
 // Presentation only: availability comes from the existing action buttons.
 function radialLayout(point,width,height,count){
-  const size=Math.min(260,width-16,height-16),half=size/2,radius=Math.min(92,(size-60)/2);
+  const size=Math.min(280,width-16,height-16),half=size/2,radius=Math.min(106,(size-60)/2);
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-  return {size,x:clamp(point.x,half+8,width-half-8),y:clamp(point.y,half+8,height-half-8),
-    slots:Array.from({length:count},(_,i)=>{const angle=-Math.PI/2+i*Math.PI*2/count;return {x:Math.cos(angle)*radius,y:Math.sin(angle)*radius};})};
+  const x=clamp(point.x,half+8,width-half-8),y=clamp(point.y,half+8,height-half-8);
+  const slots=Array.from({length:count},(_,i)=>{
+    const angle=Math.PI/2+(i-Math.floor(count/2))*Math.PI*2/count;
+    return {x:Math.cos(angle)*radius,y:Math.sin(angle)*radius};
+  });
+  // When the ring is clamped at an edge, move only obstructing buttons.
+  const clear=s=>Math.hypot(x+s.x-point.x,y+s.y-point.y)>=68;
+  const free=slots.filter(clear);
+  for(const slot of slots.filter(s=>!clear(s))){
+    const choices=[];
+    for(let dx=-half+28;dx<=half-28;dx+=4)for(let dy=-half+28;dy<=half-28;dy+=4){
+      if(clear({x:dx,y:dy})&&free.every(s=>Math.hypot(dx-s.x,dy-s.y)>64))
+        choices.push({x:dx,y:dy,score:Math.hypot(dx-slot.x,dy-slot.y)+Math.abs(Math.hypot(dx,dy)-radius)});
+    }
+    const best=choices.sort((a,b)=>a.score-b.score)[0];
+    if(best){slot.x=best.x;slot.y=best.y;free.push(slot);}
+  }
+  return {size,x,y,slots};
 }
 function primaryMobileActions(items,previous=null) {
   const choices=items.filter(item=>!['move','undo','wait'].includes(item.id));
@@ -1948,7 +2004,7 @@ function initMobileUI({onClose}) {
   let mounted=[], opener=null;
   function restore(){for(const {node,marker} of mounted){marker.replaceWith(node);}mounted=[];}
   function close(){restore();if(sheet.open)sheet.close();}
-  function open(kind){
+  function open(kind,anchor){
     if(!media.matches)return;
     close();opener=document.activeElement;
     if(kind==='unit'&&landscape.matches){details.open=!details.open;scroll.scrollTop=details.open?details.offsetTop-scroll.offsetTop:0;return;}
@@ -1956,7 +2012,13 @@ function initMobileUI({onClose}) {
     const [title,selectors]=definitions[kind];
     find('#mobile-sheet-title').textContent=title;
     for(const selector of selectors){const node=find(selector),marker=document.createComment('mobile panel home');node.before(marker);mounted.push({node,marker});body.append(node);}
-    sheet.dataset.kind=kind;sheet.showModal();
+    sheet.dataset.kind=kind;
+    if(kind==='summons'){
+      sheet.dataset.side=anchor?.x>innerWidth/2?'left':'right';
+      sheet.dataset.edge=anchor?.y>innerHeight/2?'top':'bottom';
+      find('#summon-list').scrollTop=0;
+    }
+    sheet.showModal();
   }
   sheet.addEventListener('close',()=>{if(sheet.open)return;restore();opener?.focus();onClose();});
   sheet.addEventListener('cancel',event=>{event.preventDefault();close();});
@@ -2146,7 +2208,14 @@ function renderCombatReport(events){
   combatHoldUntil=Math.max(combatHoldUntil,performance.now()+900/speed);
 }
 function renderUnit(){let unit=battle.units.find(x=>x.id===selectedId&&x.hp>0&&battle.visibleUnit(x))||battle.active||battle.units[0];if(!battle.visibleUnit(unit)){unit=battle.living.find(u=>u.team===0)||battle.units[0];}const el=ELEMENTS[unit.element],shownHp=renderer.displayHp(unit);$('#mobile-unit-summary').innerHTML=`<img src="${portrait(unit)}" alt=""><span><strong>${esc(unit.name)}</strong><small>${unit.team===0?'아군':'적군'} · ${unit.id===battle.activeId?'행동 중':'선택 유닛'}</small></span><b>HP ${shownHp}/${unit.maxHp}</b><span class="summary-detail">상세 ›</span>`;$('#unit-panel').innerHTML=`<div class="unit-header"><img class="unit-portrait" src="${portrait(unit)}" alt="${esc(unit.name)}"><div class="unit-meta"><span class="eyebrow">${unit.team===0?'아군':'적군'} ${unit.master?'소환사':'정령'}</span><h2>${esc(unit.name)}</h2><small style="color:${el.color}">${el.glyph} ${el.name} · Lv.${unit.level} · ${unit.id===battle.activeId?'현재 행동 중':'대기 중'}</small></div></div><div class="unit-hp"><span>생명력</span><b>${shownHp} / ${unit.maxHp}</b></div><div class="meter"><i style="width:${shownHp/unit.maxHp*100}%"></i></div>${unit.team===0?`<div class="unit-mp"><span>아군 공용 MP</span><b>${battle.mana[0]} / ${battle.maxMana(0)}</b></div><div class="meter mp-meter mp-blue"><i style="width:${battle.mana[0]/battle.maxMana(0)*100}%"></i></div>`:''}<div class="unit-stats">${[['공격',battle.stat(unit,'attack')],['방어',battle.stat(unit,'defense')],['마공',battle.stat(unit,'magicAttack')],['마방',battle.stat(unit,'magicDefense')],['속도',unit.speed],['이동',unit.move],['사거리',unit.range],['높이',battle.tiles.get(key(unit)).elevation]].map(([label,value])=>`<div><span>${label}</span><strong>${value}</strong></div>`).join('')}</div><div class="unit-trait">${unit.master?'♛ '+battle.availableSpells(unit).map(s=>esc(s.name)).join(' · '):esc(unit.subtitle)}<br>${Object.keys(unit.statuses).map(id=>`${STATUS_NAMES[id]||id} ${unit.statuses[id].expiresAt!==undefined?Math.max(0,unit.statuses[id].expiresAt-battle.time)+'분':unit.statuses[id].remaining+'턴'}`).join(' · ')||esc(unit.gait)}${!unit.master?`<br>SAT ${unit.sat||0} · ${unit.level===3?'최대 레벨':`다음 ${unit.level===1?100:250}`} · ${unit.dayNight===1?'낮형':unit.dayNight===2?'밤형':'일반형'}`:''}</div>${unit.id===battle.activeId&&unit.team===0&&battle.winner===null?`<div class="facing-controls" aria-label="행동 후 바라볼 방향">${['→','↘','↙','←','↖','↗'].map((arrow,i)=>`<button data-facing="${i}" aria-label="바라볼 방향 ${arrow}" aria-pressed="${unit.facing===i}">${arrow}</button>`).join('')}</div>`:''}`;renderStandingPlace(battle.tiles.get(key(unit)),unit);$('#unit-panel').querySelectorAll('[data-facing]').forEach(btn=>btn.onclick=()=>{if(renderer.isPlaying())return;battle.setFacing(Number(btn.dataset.facing));renderUnit();save();});}
-function renderSummons(){const mp=battle.mana[0],rank=s=>!battle.unlocked.includes(s.id)?2:mp<s.cost?1:0,list=SUMMONS.filter(s=>elementFilter==='all'||s.element===elementFilter).sort((a,b)=>rank(a)-rank(b)||a.cost-b.cost);$('#summon-list').innerHTML=list.map(base=>{const s=displayDef(base),available=battle.active?.team===0&&battle.winner===null&&battle.canSummon(s.id);return `<button class="summon-card ${mode==='summon'&&selectedSummon===s.id?'active':''} ${!available?'unaffordable':''} ${battle.unlocked.includes(s.id)?'':'locked'}" data-summon="${s.id}" title="${esc(s.subtitle)} · HP ${s.hp} / 공격 ${s.attack} / 방어 ${s.defense} / 이동 ${s.move} / 사거리 ${s.range} / 유지비 ${s.upkeep}"><img src="${portrait(s)}" alt=""><span class="summon-name"><strong>${esc(s.name)}</strong><small><span style="color:${ELEMENTS[s.element].color}">${ELEMENTS[s.element].glyph} ${ELEMENTS[s.element].name}</span> · 유지 ${s.upkeep} · ${battle.unlocked.includes(s.id)?'ⅠⅡⅢ'[s.tier-1]:'잠김'}</small>${battle.unlocked.includes(s.id)?matchBadge(s.element):`<small class="lock-note">🔒 ${esc(unlockText(s.id))}</small>`}<small class="summon-combat">공격 ${s.attack} · 거리 ${s.range}${s.spells.length?` · 마법 ${SPELLS[s.spells[0]]?.range||'자신'}`:''}</small></span><span class="cost ${!battle.unlocked.includes(s.id)?'locked':mp<s.cost?'short':'ok'}"><b>${battle.unlocked.includes(s.id)?'':'🔒 '}◆${s.cost}</b>${battle.unlocked.includes(s.id)&&mp<s.cost?`<small>${s.cost-mp} 부족</small>`:''}</span></button>`;}).join('');$('#summon-list').insertAdjacentHTML('afterbegin',`<div class="summon-mp"><span><i class="mp-gem">◆</i> 보유 MP <b>${mp}</b><small>/${battle.maxMana(0)}</small></span><span>수입 +${battle.income(0)} · 유지 −${battle.upkeep(0)}</span><span class="mp-bar"><span style="width:${Math.round(100*mp/Math.max(1,battle.maxMana(0)))}%"></span></span></div>`);$('#summon-list').querySelectorAll('button').forEach(btn=>btn.onclick=()=>chooseSummon(btn.dataset.summon));}
+function renderSummons(){const mp=battle.mana[0],rank=s=>!battle.unlocked.includes(s.id)?2:mp<s.cost?1:0,list=SUMMONS.filter(s=>elementFilter==='all'||s.element===elementFilter).sort((a,b)=>rank(a)-rank(b)||a.cost-b.cost);$('#summon-list').innerHTML=list.map(base=>{const s=displayDef(base),available=battle.active?.team===0&&battle.winner===null&&battle.canSummon(s.id);return `<button class="summon-card ${mode==='summon'&&selectedSummon===s.id?'active':''} ${!available?'unaffordable':''} ${battle.unlocked.includes(s.id)?'':'locked'}" data-summon="${s.id}" title="${esc(s.subtitle)} · HP ${s.hp} / 공격 ${s.attack} / 방어 ${s.defense} / 이동 ${s.move} / 사거리 ${s.range} / 유지비 ${s.upkeep}"><img src="${portrait(s)}" alt=""><span class="summon-name"><strong>${esc(s.name)}</strong><small><span style="color:${ELEMENTS[s.element].color}">${ELEMENTS[s.element].glyph} ${ELEMENTS[s.element].name}</span> · 유지 ${s.upkeep} · ${battle.unlocked.includes(s.id)?'ⅠⅡⅢ'[s.tier-1]:'잠김'}</small>${battle.unlocked.includes(s.id)?matchBadge(s.element):`<small class="lock-note">🔒 ${esc(unlockText(s.id))}</small>`}<small class="summon-combat">공격 ${s.attack} · 거리 ${s.range}${s.spells.length?` · 마법 ${SPELLS[s.spells[0]]?.range||'자신'}`:''}</small></span><span class="cost ${!battle.unlocked.includes(s.id)?'locked':mp<s.cost?'short':'ok'}"><b>${battle.unlocked.includes(s.id)?'':'🔒 '}◆${s.cost}</b>${battle.unlocked.includes(s.id)&&mp<s.cost?`<small>${s.cost-mp} 부족</small>`:''}</span></button>`;}).join('');$('#summon-list').insertAdjacentHTML('afterbegin',`<div class="summon-mp"><span><i class="mp-gem">◆</i> 보유 MP <b>${mp}</b><small>/${battle.maxMana(0)}</small></span><span>수입 +${battle.income(0)} · 유지 −${battle.upkeep(0)}</span><span class="mp-bar"><span style="width:${Math.round(100*mp/Math.max(1,battle.maxMana(0)))}%"></span></span></div>`);$('#summon-list').querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
+    if(mobileUI.isOpen&&btn.classList.contains('unaffordable')){
+      const reason=btn.classList.contains('locked')?'잠긴 정령':btn.querySelector('.cost small')?.textContent||'소환 불가';
+      $('#mobile-sheet-title').firstChild.textContent=reason+' ';
+      return;
+    }
+    chooseSummon(btn.dataset.summon);
+  });}
 const actions=[['move','이동','⌖','M'],['attack','공격','⚔','A'],['summon','소환','◇','S'],['spell','마법','✦','D'],['heal','치유','✚','H'],['wait','대기','◷','SPACE']];
 function currentActions(){return actions.map(a=>a[0]==='move'&&battle.canUndoMove()?['undo','이동 취소','↶','Z']:a);}
 // Whose turn: a banner + short pulse when one of my units starts acting, and a page-level state for the border glow.
@@ -2160,25 +2229,50 @@ function renderActions(){const u=battle.active,player=u?.team===0&&battle.winner
  if(id==='heal'){disabled||=!healing||battle.mana[0]<healing?.cost||battle.hasStatus(u,'silence');reason||=!healing?'이 유닛은 치유 마법이 없습니다.':battle.mana[0]<healing.cost?`MP가 부족합니다 (필요 ◆${healing.cost}).`:battle.hasStatus(u,'silence')?'침묵 상태입니다.':'';}
  const delay=u?battle.actionDelay(u,id==='heal'?'spell':id==='move'?'move':id):0;
  return `<button class="action-btn ${mode===id?'active':''}" data-action="${id}" ${disabled?`aria-disabled="true" data-reason="${esc(reason||'지금은 사용할 수 없습니다.')}"`:''} aria-label="${label} (${hotkey})" title="${id==='undo'?'이동 전 위치·방향 복원 · 시간 소비 없음':`행동 후 OA +${delay}`}"><kbd>${hotkey}</kbd><span class="symbol">${symbol}</span><span>${label}</span></button>`;}).join('');$('#action-bar').querySelectorAll('button').forEach(btn=>btn.onclick=()=>setMode(btn.dataset.action));renderOrder();const spell=SPELLS[selectedSpell],hints={move:'파란 타일로 이동 · 이동 후 공격·마법·소환 가능',attack:battle?.counterattack?'붉은 테두리의 적 선택 · 근접 정면·측면은 반격 주의':'붉은 테두리의 적 선택 · 측후방이면 피해 증가',summon:`${displayDef(SUMMONS.find(s=>s.id===selectedSummon)).name} · 소환 MP ${SUMMONS.find(s=>s.id===selectedSummon).cost} / 보유 ${battle.mana[0]} · 소환 후 ${battle.mana[0]-SUMMONS.find(s=>s.id===selectedSummon).cost} MP · 빛나는 빈 타일 선택`,spell:`${spell?.name||'마법'} · MP ${spell?.cost||0} · 사거리 ${spell?.range||'자신'} · 대상 선택`,heal:`${healing?.name||'치유'} · 회복 ${healing?.amount||0} · MP ${healing?.cost||0}`};hints.dismiss='해산할 아군 정령을 두 번 누르세요 · MP 환급 없음';const summonDef=SUMMONS.find(s=>s.id===selectedSummon),shortHints={dismiss:'해산할 정령을 두 번 누르기 · MP 환급 없음',move:battle.moved?'이동 완료 · 캐릭터를 터치해 행동 선택':'캐릭터 터치 → 행동 선택 · 파란 칸으로 이동',attack:'붉은 테두리 적 선택 → 예측 확인',summon:`${displayDef(summonDef).name} · MP ${summonDef.cost} → 남는 ${battle.mana[0]-summonDef.cost} · 보라 칸 선택`,spell:`${spell?.name||'마법'} · MP ${spell?.cost||0} · 대상 선택`,heal:hints.heal};$('#action-hint').innerHTML=renderer.isPlaying()?'이동 · 전투 연출 중…':!player?(battle.winner!==null?'전투가 종료되었습니다.':'상대가 전술을 결정하고 있습니다…'):`<span class="hint-who">내 차례 · ${esc(u.name)} — </span><span class="hint-long">${esc(hints[mode]||'다음 행동을 선택하세요')}</span><span class="hint-short">${esc(shortHints[mode]||'다음 행동을 선택하세요')}</span>${battle.canUndoMove()?'<span class="hint-undo"> · 확정 전 이동 취소(Z) 가능</span>':''}`;}
-function setMode(next){if(renderer.isPlaying())return;observing=false;clearAim();$('#range-view').value='auto';$('#range-subject').value='active';if(!battle.active||battle.active.team!==0||battle.winner!==null){toast(battle.winner!==null?'전투가 끝났습니다.':'상대 차례입니다.');return;}const button=$(`[data-action="${next}"]`);if(button?.getAttribute('aria-disabled')==='true'){if(!mobileUI.active)toast(button.dataset.reason||'현재 사용할 수 없는 행동입니다.');return;}hideWheel();hideFacingPicker();hideSpellPicker();if(next==='undo'){mode='move';renderer.effects=[];act(()=>battle.undoMove());return;}if(next==='wait'){showFacingPicker();return;}if(next==='dismiss'){if(!battle.living.some(n=>battle.canDismiss(n.id))){toast('해산할 수 있는 아군 정령이 없습니다.');return;}mode='dismiss';pendingDismiss=null;renderActions();highlights();toast('해산할 아군 정령을 고르세요 · MP는 돌려받지 못합니다');return;}if(next==='summon'){if(mobileUI.active)mobileUI.open('summons');else chooseSummon(selectedSummon);return;}if(next==='spell'){showSpellbook();return;}mode=next;renderActions();renderSummons();highlights();}
+function setMode(next){if(renderer.isPlaying())return;observing=false;clearAim();$('#range-view').value='auto';$('#range-subject').value='active';if(!battle.active||battle.active.team!==0||battle.winner!==null){toast(battle.winner!==null?'전투가 끝났습니다.':'상대 차례입니다.');return;}const button=$(`[data-action="${next}"]`);if(button?.getAttribute('aria-disabled')==='true'){if(!mobileUI.active)toast(button.dataset.reason||'현재 사용할 수 없는 행동입니다.');return;}hideWheel();hideFacingPicker();hideSpellPicker();if(next==='undo'){mode='move';renderer.effects=[];act(()=>battle.undoMove());return;}if(next==='wait'){showFacingPicker();return;}if(next==='dismiss'){if(!battle.living.some(n=>battle.canDismiss(n.id))){toast('해산할 수 있는 아군 정령이 없습니다.');return;}mode='dismiss';pendingDismiss=null;renderActions();highlights();toast('해산할 아군 정령을 고르세요 · MP는 돌려받지 못합니다');return;}if(next==='summon'){if(mobileUI.active)openSummonPopup();else chooseSummon(selectedSummon);return;}if(next==='spell'){showSpellbook();return;}mode=next;renderActions();renderSummons();highlights();}
 function showSpellbook(){if(mobileUI.active){showSpellPicker();return;}const u=battle.active,list=battle.availableSpells();showModal(`${modalHead('마법과 전용 기술',`${esc(u.name)} · 보유 마나 ${battle.mana[0]}`,'마법서')}<div class="modal-body spell-grid">${list.map(s=>`<button class="spell-card" data-spell="${s.id}" ${battle.mana[0]<s.cost?'disabled':''}><strong>${esc(s.name)}</strong><span>◈ ${s.cost} · ${s.allAllies?'아군 정령 전체':s.range?`사거리 ${s.range}`:'자신'}${s.radius?` · 범위 ${s.radius}링`:''}</span><small>${s.kind==='heal'?`HP ${battle.healing(u,s)} 회복`:s.status?`${STATUS_NAMES[s.status]} · ${battle.statusDuration(u,s)||s.duration}분`:({cleanse:'동결·석화·상태이상 해제',tide:'수위 변경 · 120분',damage:s.friendlyFire?'범위 공격 · 아군도 피해':'공격 마법',blink:'빈 타일로 순간이동',command:'아군 정령 OA 40% 단축',trap:'2턴 속박 덫 설치',decoy:'HP 1 분신 소환',charm:'정령 1회 행동 조종',dispel:'강화 효과 해제'})[s.kind]||'전용 기술'}</small></button>`).join('')}</div><div class="modal-footer"><p>회색 기술은 마나가 부족합니다. 시전 후 턴이 종료됩니다.</p></div>`);content.querySelectorAll('[data-spell]').forEach(btn=>btn.onclick=()=>{selectedSpell=btn.dataset.spell;dialog.close();mode='spell';renderActions();highlights();if(SPELLS[selectedSpell].range===0)toast('자신의 타일을 선택해 시전하세요.');});}
-function hideWheel(){$('#smart-wheel')?.remove();}
+function actorCenter(u){
+  const p=renderer.screen(battle.tiles.get(key(u)));
+  return {x:p.x,y:p.y-26*renderer.scale};
+}
+function openSummonPopup(){
+  const p=actorCenter(battle.active),rect=renderer.canvas.getBoundingClientRect();
+  mobileUI.open('summons',{x:p.x+rect.left,y:p.y+rect.top});
+  $('#mobile-sheet-title').innerHTML=`정령 소환 <span>◆ ${battle.mana[0]} MP</span>`;
+}
+$('[data-mobile-panel="summons"]').onclick=()=>{
+  if(battle?.active)openSummonPopup();
+  else mobileUI.open('summons');
+};
+function hideWheel(){renderer.wheelOpen=false;$('#smart-wheel')?.remove();}
 function cancelCommand(){
   if(renderer.isPlaying())return;
   returnToWheel=false;hideWheel();hideFacingPicker();hideSpellPicker();clearAim();observing=false;
   mode='move';$('#range-view').value='auto';$('#range-subject').value='active';
   if(battle){selectedId=battle.activeId;renderActions();renderUnit();highlights();}
 }
+const commandIcons={
+  move:'M12 2v20M2 12h20M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4M18 8l4 4-4 4',
+  undo:'M9 4l-6 6 6 6M3 10h11a7 7 0 0 1 7 7v2',
+  attack:'M3 3l5 1 12 13-3 3L4 8zM14 20l6-6M18.5 18.5L22 22M14 7l3-3 4-1-1 5-3 3M3 14l7 7M2 22l7-7',
+  summon:'M12 2l9 10-9 10-9-10zM12 8v8M8 12h8',
+  spell:'M10 4Q11 13 19 14Q11 15 10 23Q9 15 1 14Q9 13 10 4ZM19 2v6M16 5h6',
+  heal:'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',
+  wait:'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M12 7v6h4',
+  cancel:'M6 6l12 12M6 18L18 6',dismiss:'M4 12h16M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18'
+};
 function showWheel(u){
   hideWheel();if(!u||u.id!==battle.activeId||u.team!==0||battle.winner!==null||renderer.isPlaying())return;
   const entries=currentActions().map(([id,label,symbol])=>({id,label,symbol,reason:$(`[data-action="${id}"]`)?.dataset.reason||'',disabled:$(`[data-action="${id}"]`)?.getAttribute('aria-disabled')==='true'}));
   if(u.master&&battle.living.some(n=>battle.canDismiss(n.id)))entries.push({id:'dismiss',label:'해산',symbol:'✕',disabled:false});
-  const point=renderer.screen(battle.tiles.get(key(u))),layout=radialLayout(point,renderer.width,renderer.height,entries.length),el=document.createElement('div');
+  entries.splice(Math.floor((entries.length+1)/2),0,{id:'cancel',label:'취소',symbol:'×'});
+  renderer.wheelOpen=true;
+  const point=actorCenter(u),layout=radialLayout(point,renderer.width,renderer.height,entries.length),el=document.createElement('div');
   el.id='smart-wheel';el.className='radial-overlay';
-  el.innerHTML=`<div class="radial-menu" role="group" aria-label="${esc(u.name)} 행동 선택" style="left:${layout.x}px;top:${layout.y}px;width:${layout.size}px;height:${layout.size}px">${entries.map((a,i)=>`<button data-wheel="${a.id}" style="--rx:${layout.slots[i].x}px;--ry:${layout.slots[i].y}px" ${a.disabled?'aria-disabled="true"':''} aria-label="${esc(a.label+(a.disabled?' · '+a.reason:''))}"><span aria-hidden="true">${a.symbol}</span><small>${a.label}</small></button>`).join('')}<button class="wheel-cancel" aria-label="명령 선택 취소">✕<small>취소</small></button><p class="wheel-message" role="status" hidden></p></div>`;
+  el.innerHTML=`<div class="radial-menu" role="group" aria-label="${esc(u.name)} 행동 선택" style="left:${layout.x}px;top:${layout.y}px;width:${layout.size}px;height:${layout.size}px">${entries.map((a,i)=>`<button ${a.id==='cancel'?'class="wheel-cancel"':`data-wheel="${a.id}"`} style="--rx:${layout.slots[i].x}px;--ry:${layout.slots[i].y}px" ${a.disabled?'aria-disabled="true"':''} aria-label="${esc(a.label+(a.disabled?' · '+a.reason:''))}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${commandIcons[a.id]}"/></svg><small>${a.label}</small></button>`).join('')}<p class="wheel-message" role="status" hidden></p></div>`;
   $('.battlefield').append(el);
   const close=()=>{cancelCommand();$('#battle-canvas').focus({preventScroll:true});};
-  el.onclick=e=>{if(e.target===el)close();};el.querySelector('.wheel-cancel').onclick=close;
+  el.onclick=e=>{if(!e.target.closest("button"))close();};el.querySelector('.wheel-cancel').onclick=close;
   el.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}});
   el.querySelectorAll('[data-wheel]').forEach(btn=>btn.onclick=()=>{const action=entries.find(a=>a.id===btn.dataset.wheel);if(action.disabled){const msg=el.querySelector('.wheel-message');msg.hidden=false;msg.textContent=action.reason;return;}returnToWheel=action.id==='summon'&&mobileUI.active;setMode(action.id);});
   el.querySelector('[data-wheel]:not([aria-disabled])')?.focus({preventScroll:true});
@@ -2264,7 +2358,7 @@ function showWorkshop(){const all=[...MASTERS,...BOSSES,...SUMMONS],base=all.fin
   let pendingSprite=d.sprite,pendingSize=d.animation?.frameWidth||0;$('#sprite-layout').value=String(pendingSize);$('#sprite-layout').onchange=()=>{pendingSize=Number($('#sprite-layout').value);preview();};const preview=()=>{const next={...base,name:$('#custom-name').value,color:$('#custom-color').value,sprite:pendingSprite,animation:pendingSize?{frameWidth:pendingSize,frameHeight:pendingSize*4/3}:undefined};$('#custom-preview').src=portrait(next);};$('#custom-color').oninput=preview;content.querySelectorAll('[data-character]').forEach(b=>b.onclick=()=>{workshopId=b.dataset.character;showWorkshop();});$('#custom-image').onclick=()=>pickFile('image/png,image/webp',async file=>{if(file.size>500000||!['image/png','image/webp'].includes(file.type))throw new Error('500KB 이하 PNG 또는 WebP 파일을 선택하세요.');const data=await new Promise((res,rej)=>{const reader=new FileReader();reader.onload=()=>res(reader.result);reader.onerror=rej;reader.readAsDataURL(file);});const img=new Image();img.src=data;await img.decode();if(img.naturalWidth>2048||img.naturalHeight>2048)throw new Error('이미지 크기는 최대 2048×2048px입니다.');if(pendingSize&&(img.naturalWidth!==pendingSize*8||img.naturalHeight!==pendingSize*8))throw new Error(`시트 크기는 ${pendingSize*8}×${pendingSize*8}px이어야 합니다.`);pendingSprite=data;preview();});$('#apply-character').onclick=async()=>{try{if(pendingSprite&&pendingSize){const img=new Image();img.src=pendingSprite;await img.decode();if(img.naturalWidth!==pendingSize*8||img.naturalHeight!==pendingSize*8)throw new Error('선택한 프레임 크기와 이미지 크기가 맞지 않습니다.');}const entry={name:$('#custom-name').value.trim(),color:$('#custom-color').value};if(pendingSprite){entry.sprite=pendingSprite;if(pendingSize)entry.animation={frameWidth:pendingSize,frameHeight:pendingSize*4/3};}custom=sanitizeCustom({...custom,[workshopId]:entry});applyCustom();toast('캐릭터 변경을 적용했습니다.');showWorkshop();}catch(e){toast(e.message);}};$('#reset-character').onclick=()=>{delete custom[workshopId];applyCustom();showWorkshop();toast('기본 캐릭터로 복원했습니다.');};$('#export-custom').onclick=()=>download('vantage-characters.json',{version:1,characters:custom});$('#import-custom').onclick=()=>pickFile('.json',async file=>{if(file.size>4000000)throw new Error('설정 파일은 4MB 이하여야 합니다.');const data=JSON.parse(await file.text());if(data.version!==1)throw new Error('지원하지 않는 캐릭터 파일 버전입니다.');custom=sanitizeCustom({...custom,...data.characters});applyCustom();showWorkshop();toast('캐릭터 설정을 불러왔습니다.');});}
 function confirmRestart(){showModal(`${modalHead('이 전투를 다시 시작할까요?','현재 전투의 진행 상황이 초기화됩니다. 캐릭터 설정과 원정 기록은 유지됩니다.','다시 시작')}<div class="modal-footer"><button class="secondary" data-close>계속 플레이</button><button class="primary" id="confirm-restart">다시 시작</button></div>`);$('#confirm-restart').onclick=()=>start(battle.stage);}
 $('#mobile-focus').onclick=()=>{const u=battle.active?.team===0?battle.active:battle.living.find(u=>u.team===0&&u.master);if(u){renderer.focusUnit(u,true);selectedId=u.id;renderUnit();}};
-$('#campaign-btn').onclick=showCampaign;$('#brand-home').onclick=e=>{e.preventDefault();showCampaign();};$('#custom-btn').onclick=showWorkshop;$('#help-btn').onclick=()=>showHelp();$('#sound-btn').onclick=setSound;$('#audio-settings-btn').onclick=showAudioSettings;$('#speed-btn').onclick=showPresentationSettings;$('#speed-btn').textContent=`연출 ×${speed}`;$('#restart-btn').onclick=confirmRestart;$('#save-btn').onclick=()=>save(true);$('#slots-btn').onclick=showSaveSlots;$('#title-btn').onclick=showTitle;$('#danger-btn').onclick=()=>{dangerOn=!dangerOn;preferences.dangerZone=dangerOn;write('preferences',preferences);syncDanger();toast(dangerOn?'위험 지역: 보이는 적이 이동 후 공격할 수 있는 칸':'위험 지역 끔');};$('#fit-btn').onclick=()=>renderer.fit();$('#zoom-in').onclick=()=>renderer.zoom(1.2);$('#zoom-out').onclick=()=>renderer.zoom(1/1.2);$('#element-tabs').querySelectorAll('button').forEach(btn=>btn.onclick=()=>{elementFilter=btn.dataset.element;$('#element-tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===btn));renderSummons();});
+$('#campaign-btn').onclick=showCampaign;$('#brand-home').onclick=e=>{e.preventDefault();showCampaign();};$('#custom-btn').onclick=showWorkshop;$('#help-btn').onclick=()=>showHelp();$('#sound-btn').onclick=setSound;$('#audio-settings-btn').onclick=showAudioSettings;$('#speed-btn').onclick=showPresentationSettings;$('#speed-btn').textContent=`연출 ×${speed}`;$('#restart-btn').onclick=confirmRestart;$('#save-btn').onclick=()=>save(true);$('#slots-btn').onclick=showSaveSlots;$('#title-btn').onclick=showTitle;$('#danger-btn').onclick=()=>{dangerOn=!dangerOn;preferences.dangerZone=dangerOn;write('preferences',preferences);syncDanger();toast(dangerOn?'위험 지역: 보이는 적이 이동 후 공격할 수 있는 칸':'위험 지역 끔');};$('#fit-btn').onclick=()=>renderer.fit();$('#zoom-in').onclick=()=>renderer.zoom(1.2);$('#zoom-out').onclick=()=>renderer.zoom(1/1.2);$('#element-tabs').querySelectorAll('button').forEach(btn=>btn.onclick=()=>{elementFilter=btn.dataset.element;$('#element-tabs').querySelectorAll('button').forEach(b=>{b.classList.toggle('active',b===btn);b.setAttribute('aria-pressed',String(b===btn));});renderSummons();$('#summon-list').scrollTop=0;});
 document.addEventListener('keydown',e=>{if(dialog.open||mobileUI.isOpen||['INPUT','SELECT','TEXTAREA','BUTTON'].includes(document.activeElement?.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;const action={m:'move',z:'undo',a:'attack',s:'summon',d:'spell',h:'heal',' ':'wait'}[e.key.toLowerCase()];if(action){e.preventDefault();setMode(action);}if(e.key==='Escape')cancelCommand();if(e.key==='?')showHelp();});
 window.addEventListener('sprite-ready',()=>{if(battle)update();for(const img of content.querySelectorAll('[data-master] img,[data-character] img')){const id=img.parentElement.dataset.master||img.parentElement.dataset.character,def=[...MASTERS,...SUMMONS].find(d=>d.id===id);if(def)img.src=portrait(displayDef(def));}});
 for(const id of ['range-view','range-subject','range-spell'])$('#'+id).onchange=()=>{clearAim();highlights();};
