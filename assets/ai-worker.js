@@ -235,7 +235,6 @@ function validateStage(stage){
   return stage;
 }
 
-
 // Constants of the 'original' difficulty AI, read from vmv2.exe (docs/reviews/claude-20261024-r7e41a-rea-original-ai.md 1.2-1.6).
 // limits: the original prunes to 96 (master) / 32 (natial) candidates and rolls each out with no turn cap; lower values are
 // a documented deviation for phones (see docs/reviews/claude-20261025-c7e2a9-ai-original.md). Override per battle via custom.aiLimits.
@@ -372,7 +371,8 @@ class Battle {
   range(a,b,base=a.range,ignoreHeight=false){const h=ruleHeight(this.tiles.get(key(b)))-ruleHeight(this.tiles.get(key(a))),projectile=a.attackProfile?.trajectory===1;return Math.max(0,base-(ignoreHeight?0:Math.trunc((projectile?h:Math.abs(h))/2)));}
   actionInRange(a,b,action,options){return originalInRange(a,b,action,p=>this.tiles.get(key(p)),p=>{const u=this.at(p);return u?.id===a.id||u?.id===b.id?null:u;},options);}
   canAttack(a,b){return !!(a&&b&&!a.isDecoy&&!a.healerOnly&&a.hp>0&&b.hp>0&&a.team!==b.team&&this.visibleUnit(b,a.team)&&this.actionInRange(a,b,{...a.attackProfile,range:a.range}));}
-  terrainDefense(unit){return 1-originalTerrainPercent(this.tiles.get(key(unit)))/100;}
+  tileDefense(tile){return 1-originalTerrainPercent(tile)/100;}
+  terrainDefense(unit){return this.tileDefense(this.tiles.get(key(unit)));}
   healing(u,s){return s.sourceIndex!==undefined&&s.effectType===1?originalHealing(this.stat(u,'magicAttack'),s.power):s.amount;}
   damage(a,b,magic=false,spell=null,center=b){
     const action=spell??a.attackProfile??{},isOriginal=action.sourceIndex!==undefined;
@@ -383,7 +383,18 @@ class Battle {
     const score=this.stat(a,magic?'magicAttack':'attack')-this.stat(b,magic?'magicDefense':'defense')+(action.power||0)+attribute+facingBonus;
     return {amount:originalDamage(score,originalTerrainPercent(this.tiles.get(key(b)))),advantage,height:0,back,attribute,score,facingBonus};
   }
-  hurt(u,amount,context={}){if(u.hp<=0)return;const hpBefore=u.hp;const actual=Math.min(u.hp,amount);u.hp=Math.max(0,u.hp-amount);delete u.statuses.sleep;this.events.push({...context,type:'damage',id:u.id,q:u.q,r:u.r,amount:actual,hpBefore,hpAfter:u.hp,maxHp:u.maxHp,name:u.name,team:u.team});if(u.hp===0){this.events.push({type:'down',unit:structuredClone(u),q:u.q,r:u.r});this.note('전투 불능',`${u.name}: 전투 불능`,u.team===1?'good':'enemy');if(u.master&&!this.living.some(x=>x.master&&x.team===u.team)){this.winner=1-u.team;this.note(this.winner===0?'승리':'패배',this.winner===0?'적 소환사를 모두 제압했습니다.':'아군 소환사가 쓰러졌습니다.','system');}}}
+  hurt(u,amount,context={}){if(u.hp<=0)return;const hpBefore=u.hp;const actual=Math.min(u.hp,amount);u.hp=Math.max(0,u.hp-amount);delete u.statuses.sleep;this.events.push({...context,type:'damage',id:u.id,q:u.q,r:u.r,amount:actual,hpBefore,hpAfter:u.hp,maxHp:u.maxHp,name:u.name,team:u.team});if(u.hp===0){this.events.push({type:'down',unit:structuredClone(u),q:u.q,r:u.r});// A second last-master defeat can occur within the same area spell.
+      if(u.master&&!this.living.some(x=>x.master)){
+        const actor=this.units.find(x=>x.id===this.activeId)??this.units.find(x=>x.id===context.sourceId);
+        if(actor){
+          this.winner=1-actor.team;
+          if(['승리','패배'].includes(this.log[0]?.title)&&this.log[1]?.title==='전투 불능')this.log.splice(0,2);
+          this.note('동시 격파','양측 소환사가 동시에 쓰러졌습니다. 행동한 팀이 패배합니다.','system');
+          this.note(this.winner===0?'승리':'패배',this.winner===0?'아군 승리':'아군 패배','system');
+          return;
+        }
+      }
+      this.note('전투 불능',`${u.name}: 전투 불능`,u.team===1?'good':'enemy');if(u.master&&!this.living.some(x=>x.master&&x.team===u.team)){this.winner=1-u.team;this.note(this.winner===0?'승리':'패배',this.winner===0?'적 소환사를 모두 제압했습니다.':'아군 소환사가 쓰러졌습니다.','system');}}}
   attack(targetId){const u=this.active,t=this.units.find(x=>x.id===targetId);if(this.winner!==null||!this.canAttack(u,t))return false;this.moveUndo=null;u.facing=direction(u,t);const d=this.damage(u,t,u.magicAttackBasic);const victims=this.living.filter(x=>x.team!==u.team&&(x.id===t.id||u.attackRadius&&distance(x,t)<=u.attackRadius||u.attackFan&&distance(x,u)<=1&&[(u.facing+5)%6,u.facing,(u.facing+1)%6].includes(direction(u,x))));
     this.events.push({type:'attack',id:u.id,from:{q:u.q,r:u.r},to:{q:t.q,r:t.r},element:u.element});for(const v of victims){this.inflict(u,v,this.damage(u,v,u.magicAttackBasic).amount,{kind:'공격'});if(u.attackStatus&&v.hp>0)this.setStatus(v,u.attackStatus,2);}
     this.note('공격',`${u.name} → ${t.name} · ${d.amount} 피해${d.advantage>1?' / 상성 우위':''}${d.back?' / 측후방':''}`);
@@ -416,6 +427,7 @@ class Battle {
     if(['blink','decoy','trap'].includes(s.kind)&&(this.at(pos)||!this.canLand(u,this.tiles.get(key(pos)))))return false;
     if(s.kind==='decoy'&&this.living.filter(x=>x.team===u.team&&!x.master).length>=LIMITS.maxSummons)return false;
     this.moveUndo=null;this.mana[u.team]-=s.cost;if(s.kind==='tide')this.changeTide(s.tideDelta,s.duration);const victims=this.affected(u,s,pos);let drained=0;
+    const logBeforeArea=s.friendlyFire?this.log.slice():null;
     if(s.kind==='blink'){const from={q:u.q,r:u.r};u.q=pos.q;u.r=pos.r;this.arrival(u,from);}
     if(s.kind==='trap')this.traps.push({q:pos.q,r:pos.r,team:u.team,duration:s.duration});
     if(s.kind==='decoy'){const clone={...structuredClone(u),q:pos.q,r:pos.r,id:this.nextId++,name:`${u.name} 분신`,master:false,isDecoy:true,hp:1,maxHp:1,attack:0,move:0,upkeep:0,cost:0,spells:[],statuses:{},nextTime:this.time+actionMinutes(u.speed,15)};this.units.push(clone);this.queue.push({id:clone.id,time:clone.nextTime});}
@@ -426,6 +438,11 @@ class Battle {
       if(s.kind==='charm'&&t.hp>0){t.originalTeam??=t.team;t.team=u.team;this.setStatus(t,'charm',1);}
       if(s.kind==='dispel')for(const status of ['shield','sanctuary','rage','hidden'])delete t.statuses[status];
       if(s.knockback&&t.hp>0){const d=DIRECTIONS[direction(u,t)],dest={q:t.q+d.q,r:t.r+d.r},tile=this.tiles.get(key(dest));if(tile&&!this.at(dest)&&Number.isFinite(this.terrainCost(t)(tile,this.tiles.get(key(t))))){t.q=dest.q;t.r=dest.r;this.capture(t);}}
+    }
+    if(logBeforeArea&&!this.living.some(x=>x.master)){
+      this.log=[...this.log.filter(e=>['동시 격파','승리','패배'].includes(e.title)).slice(0,2),...logBeforeArea].slice(0,70);
+      this.events.push({type:'spell',id:u.id,q:pos.q,r:pos.r,element:s.element});
+      return true;
     }
     if(s.drain)u.hp=Math.min(u.maxHp,u.hp+drained);this.events.push({type:'spell',id:u.id,q:pos.q,r:pos.r,element:s.element});this.note(s.name,`${u.name}: ${s.name} 시전`);if(!this.active&&this.winner===null)this.advance();else this.finish('spell',s);return true;
   }

@@ -1,5 +1,5 @@
 // Offline fallback only: always try the network first so a new deploy is never hidden behind a stale cache.
-const CACHE='vt-offline-v1';
+const CACHE='vt-offline-v2';
 const CORE=['./','./index.html','./assets/reference-media.js','./manifest.webmanifest','./assets/app-icon-192.png','./assets/app-icon-512.png'];
 const SKIP=/\.(zip|json)$/i;
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE.map(url=>new Request(url,{cache:'reload'})))).catch(()=>{/* Offline copy is optional. */}).then(()=>self.skipWaiting()));});
