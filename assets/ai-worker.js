@@ -168,7 +168,9 @@ function recordVictory(progress,stage){
 // Optional first-battle coaching. Nothing here selects an action on the player's behalf.
 function firstLesson({stage,cleared,skip,player,mode,summoned,captured,attacked,moved,canCall,canHit,onStone,counter}){
   if(stage.custom||stage.id!==1||cleared||skip||!player||!['move','attack','summon'].includes(mode))return null;
-  if(mode==='summon')return {step:3,text:'보라색 빈 칸을 눌러 소환하세요'};
+  if(mode==='summon')return {step:3,text:'보라색 ＋ 칸을 누르면 소환됩니다'};
+  if(mode==='attack'&&canHit)return {step:6,text:counter?'적을 눌러 피해와 반격을 확인하세요':'적을 눌러 예상 피해를 확인하세요',command:'attack'};
+  if(moved&&!canHit&&!onStone)return {step:4,text:'이동 취소로 되돌리거나 대기로 확정하세요',command:'undo'};
   if(!summoned&&canCall)return {step:1,text:'소환사를 누르고 ◇ 소환을 고르세요',command:'summon'};
   if(onStone)return {step:4,text:'마석 위에서 대기하면 점령합니다',command:'wait'};
   if(canHit&&!attacked)return {step:6,text:counter?'적을 눌러 피해와 반격을 확인하세요':'적을 눌러 상성과 피해를 확인하세요',command:'attack'};
