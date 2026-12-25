@@ -255,6 +255,18 @@ function findPath(start,end,tileMap,cost,blocked=new Set()) {
 
 function offsetToAxial(x,y){return {q:x-Math.floor(y/2),r:y};}
 const referenceTerrains=['grass','sand','forest','marsh','snow','swamp','floating','water','deep_water','deep_water','wall','void','stone','water','deep_water','deep_water','void'];
+// Official spellings from the Korean edition's own MAS000–MAS029 records (DATA10.DAT); v2-reference.js keeps the English source names.
+const ENEMY_NAMES_KO={'Rami-Ruth':'라미·루스','Valdarts':'발다츠','Dunamis':'듀나미스','Shalka & Pikke':'샬카＆핏케','Hayate':'하야테','Olmos-Pesci':'올모스·페시','Lilupe':'리루페','Bahn':'반','Mune-Kain':'뮨·카인','Yajiros':'야지로스','Delas-Ethos':'데라스·에토스','Akush':'아쿠시','Yang-Pao':'얀·파오','Grenda':'그랜다','Lethol-Damul':'레톨·다물','Wuvalba':'우발바','Gephard':'게팔드','Khanya':'카냐','Neil-Ganam':'닐·가남','Mona-Vyul':'모나·뷸','Nonna':'논나','Elecia & Rocomo':'에레시아＆로코모','Talon-Zamul':'타론·자물','Manon':'마농','Kitachi':'키타치','Kranion':'크라니온','Merlet':'멜레트','Sarasa':'사라사','Izumo':'이즈모','Gid-Kern':'기드·칸'};
+function enemyNameKo(name){return Object.hasOwn(ENEMY_NAMES_KO,name)?ENEMY_NAMES_KO[name]:name;}
+// Battles saved before the Korean names carry the English name in the stage, the units and the log.
+function localizeEnemyNames(battle){
+  const start=battle.stage?.enemyMasterStart,old=start?.name,name=enemyNameKo(old);
+  if(!old||name===old)return battle;
+  start.name=name;
+  for(const u of battle.units||[])if(typeof u.name==='string')u.name=u.name.replaceAll(old,()=>name);
+  for(const l of battle.log||[])if(typeof l.text==='string')l.text=l.text.replaceAll(old,()=>name);
+  return battle;
+}
 function generateStage(index=0){
   const source=V2_MAPS[V2_PLAYLIST_ORDER[index]];
   if(!source)throw new Error('존재하지 않는 스테이지');
@@ -269,7 +281,7 @@ function generateStage(index=0){
   return {id:index+1,stageId:`V2_MAP_${String(source.sourceIndex).padStart(3,'0')}`,name:source.name,
     sourceName:source.sourceName,sourceIndex:source.sourceIndex,gridWidth:32,gridHeight:32,coordinateSystem:'odd-r-to-axial',
     theme:'reference',defaultLighting:1,startMinutes:source.startMinutes,fixedBrightness:source.dynamicLighting?undefined:[.5,1,0][source.fixedPeriod],
-    playerMasterStart:{...spawn(source.player),level:1},enemyMasterStart:{...spawn(source.enemy),classId:source.enemyClass,level:source.enemyLevel,name:source.enemyName},
+    playerMasterStart:{...spawn(source.player),level:1},enemyMasterStart:{...spawn(source.enemy),classId:source.enemyClass,level:source.enemyLevel,name:enemyNameKo(source.enemyName)},
     enemyRoster:source.enemyRoster,enemySpells:source.enemySpells.map(v2SpellId),tideAI:!!source.tideAI,tiles,manaStones,stoneCount:manaStones.length,portals:[],generatedLayout:false,
     provenance:{layout:'DATA10 SC/MD/MP numeric records',stats:'English VMOnline; first playlist Adol/Duke matched',rules:'partial; see V2_RESTORATION_STATUS.md'},
     clearRewards:{exp:100,unlockStage:Math.min(30,index+2),unlockedNaitials:SUMMONS.filter(s=>s.unlockAfter===index+1).map(s=>s.id),unlockedSpells:[]}};
